@@ -1,11 +1,7 @@
-// Area: PIM - Employee profile, Personal Details.
-// Basis: explorations/pim.md (2026-12-17, session log #32, #36), test-cases/pim.md.
-// Cases: TC-PIM-005, TC-PIM-021.
-// Data: the test's own employee (ownEmployee fixture: added through the app, deleted afterwards through the API);
-// TC-PIM-021 creates nothing.
+// Employee profile: a saved Personal Details change and an unknown employee number (TC-PIM-005, 021).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { TIMEOUT } from '@config/timeouts';
-import { PIM_TEXTS } from '@ui/helpers/pim-texts';
+import { APP_TEXTS } from '@ui/helpers/app-texts';
 import { employeeProfilePath, urlEndingWith } from '@ui/helpers/app-paths';
 
 test.describe('Employee profile', { tag: '@standard' }, () => {
@@ -28,10 +24,10 @@ test.describe('Employee profile', { tag: '@standard' }, () => {
 
     await employeeProfilePage.middleNameInput.fill(middleName);
     await employeeProfilePage.saveButton.click();
-    await expect(appToast.successTitle).toHaveText(PIM_TEXTS.toastSuccess, {
+    await expect(appToast.successTitle).toHaveText(APP_TEXTS.toastSuccess, {
       timeout: TIMEOUT.response,
     });
-    await expect(appToast.successMessage).toHaveText(PIM_TEXTS.toastUpdated);
+    await expect(appToast.successMessage).toHaveText(APP_TEXTS.toastUpdated);
 
     await page.reload();
     await expect(employeeProfilePage.middleNameInput).toHaveValue(middleName, {
@@ -47,7 +43,7 @@ test.describe('Employee profile', { tag: '@standard' }, () => {
     const unknownProfile = employeeProfilePath(999999);
     await page.goto(unknownProfile);
 
-    await expect(employeeProfilePage.notFoundMessage).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeProfilePage.notFoundMessage).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.page,
     });
     await expect(page).toHaveURL(urlEndingWith(unknownProfile));

@@ -13,7 +13,10 @@ export const env = {
   feBaseUrl: required('FE_BASE_URL', process.env.FE_BASE_URL),
   loginPath: process.env.LOGIN_PATH ?? '/login',
   // The main test account; add one pair per extra role when the app needs it.
-  // OrangeHRM logs in with a username: TEST_USER_EMAIL holds the username (name kept for the CI secrets).
-  userEmail: process.env.TEST_USER_EMAIL ?? '',
-  userPassword: process.env.TEST_USER_PASSWORD ?? '',
+  // OrangeHRM logs in with a username: TEST_USER_EMAIL holds it (the name is kept for the CI secrets).
+  username: process.env.TEST_USER_EMAIL ?? '',
+  password: process.env.TEST_USER_PASSWORD ?? '',
 };
+
+// True when the main test account is set (TEST_USER_EMAIL and TEST_USER_PASSWORD).
+export const hasCredentials = Boolean(env.username && env.password);

@@ -1,16 +1,6 @@
-// Texts of the PIM pages, exactly as seen in explorations/pim.md.
+// Texts of the PIM pages, exactly as seen in explorations/pim.md (shared list, dialog and toast texts: APP_TEXTS).
 export const PIM_TEXTS = {
   addEmployeeTitle: 'Add Employee',
-  oneRecordFound: '(1) Record Found',
-  noRecordsFound: 'No Records Found',
-  oneRecordSelected: '(1) Record Selected',
-  deleteDialogTitle: 'Are you Sure?',
-  deleteDialogText:
-    'The selected record will be permanently deleted. Are you sure you want to continue?',
-  toastSuccess: 'Success',
-  toastDeleted: 'Successfully Deleted',
-  toastUpdated: 'Successfully Updated',
-  toastInfo: 'Info',
   // Messages under the Add Employee fields.
   required: 'Required',
   nameTooLong: 'Should not exceed 30 characters',

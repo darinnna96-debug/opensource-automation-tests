@@ -36,9 +36,65 @@
   fixed. P2 automated (9 cases): PIM 25/28 covered, the other 3 Blocked; 24 PIM tests pass on 3 browsers. One
   `QA-` employee was left by a slow `ownEmployee` save (deleted); `ownEmployee` now waits for the save's answer
   before failing. P2 reviewed (`reviews/pim-2026-12-17-3.md`), all 3 findings fixed; 3 browsers 25/25,
-  clean. Not committed. Next: commit; then TC-PIM-022, 023, 025 after the dev team's answers (Q-1, Q-5, Q-4).
+  clean. Committed (`3e18591`). Next: TC-PIM-022, 023, 025 after the dev team's answers (Q-1, Q-5, Q-4).
+- Admin > User Management explored (`explorations/admin-user-management.md`, read-only: nothing saved, no password typed):
+  list filters and sort, Add User checks, own user protections, logged-out view. BUG-03 added to `bug-reports.md`
+  (spaces-only username search: stale count, like BUG-01; Low, waiting), Q-1..Q-7. Saving a `QA-` user not
+  explored (needs a password): Darina decided the tests confirm it on their first run (texts not seen here are
+  marked in the cases). Test cases designed (`test-cases/admin-user-management.md`, TC-ADM-001..023: P0 4, P1 9, P2 10, all
+  UI; 2 Blocked by Q-4, Q-8; save-flow steps marked "(first run)"), approved. P0 automated: TC-ADM-001, 002, 005
+  (new `admin/admin-user-management.spec.ts`, `ownSystemUser` fixture), 021 (3 paths in `login/login-access.spec.ts`); pass
+  on 3 browsers, the first run confirmed Save -> list, the delete dialog and toast; no `QA-` user or employee left.
+  P0 reviewed (`reviews/admin-user-management-2026-12-17.md`): all 4 findings fixed (the `ownUsername` teardown blocks an
+  unsent user save and waits for a sent one); 3 browsers pass, clean. Ready to commit.
 
 ## Status log (newest first)
+
+- 2026-12-17: code readability check of fixtures, helpers, utils and all specs (7 findings, all fixed): one
+  `saveForm()` helper for the ownEmployee / ownSystemUser save; `env.username` / `env.password` (was userEmail /
+  userPassword; the env vars are unchanged) and `hasCredentials`; shared list, dialog and toast texts moved to
+  `APP_TEXTS` (`app-texts.ts`); local message names in pim-add-employee-validation; account-lock comment cut to
+  2 lines; small helper clean-ups.
+- 2026-12-17: comments checked in all 37 test files (tests/, src/): 13 fixed, `//` kept (no JSDoc, Darina's
+  choice). Fixed: 3 out of date (`app-paths.ts` header and employees API, `timeouts.ts`), 1 history (`uniqueEmployeeId`),
+  the same comment 4 times in `pim-add-employee-validation.spec.ts` (and its header), 5 unclear. tsc, eslint ok;
+  Chromium 41/41; clean. Second pass (every spec read in full): 8 more fixed (a comment moved next to the check
+  it explains, a made-up Id explained, a Q-12 reference made exact, login-submit basis rows, a why on every
+  describe timeout, 3 reworded). Chromium 61/61 (whole suite); clean. TC-PIM-028's "Delete Selected" moved to
+  `PIM_TEXTS.deleteSelected` (the last expected text written in a test); 3 browsers pass.
+  File headers: one sentence on one line in all 11 specs (what, data or safety note, case ids; no basis), rule
+  changed in CLAUDE.md. Chromium 61/61; clean.
+  Admin titles: the actor is "Admin" (3 tests, TC-ADM-001..020, 022, 023 in the test-case document; TC-ADM-021 stays
+  "Logged-out user"); CLAUDE.md title rule has the "Admin ..." example. Admin tests 3 browsers 10/10; clean.
+  Feature renamed admin-users -> admin-user-management (the app's menu name): spec, exploration (+ screenshots
+  folder), test cases, review report and every reference. Admin tests 3 browsers 10/10; clean.
+- 2026-12-17: admin-user-management review fixes (all 4): `ownUsername` watches user saves, and in its teardown blocks one
+  the page has not sent yet (it checks the username first, so "wait for a sent save" alone missed it in the first
+  proof) and waits for one already sent; depends on `employeeFirstName`; `usersApi` comment; `testPassword()` always
+  13 characters. Proved on 3 browsers (stop after Save: blocked; save held 5 s: waited, deleted). 3 browsers pass;
+  clean (16 users, no `QA-`).
+- 2026-12-17: `/review-tests admin-user-management` P0 (TC-ADM-001, 002, 005, 021): Approve after fixes (1 Medium: TC-ADM-001's
+  own Save is not waited for by the `ownUsername` teardown, so a slow save could leave a `QA-` user; 3 Low: teardown
+  order only by parameter order, `usersApi` comment, `testPassword()` can be under 7 characters). 20 of 20 broken
+  expectations failed (one wrong break redone). 3 browsers 7/7 each; clean.
+
+- 2026-12-17: `/write-ui-tests admin-user-management` P0: TC-ADM-001, 002, 005 (`tests/e2e/admin/admin-user-management.spec.ts`,
+  "System Users" `@standard`, "Own system user" `@critical`), TC-ADM-021 (Admin, Add User, Edit User in
+  `login-access.spec.ts`). New `SystemUsersPage`, `AddUserPage`, `AppToast` error toast, `admin-texts.ts`,
+  `admin-api.ts` (`deleteQaUsers`: `DELETE /api/v2/admin/users` with `{ids}` works), `testPassword()`, fixtures
+  `ownUsername` / `ownSystemUser`. First run (Chromium, then Firefox, WebKit): all pass; the "(first run)" steps
+  (Save -> list, delete dialog, "Successfully Deleted") as expected. Clean-up check: no `QA-` user or employee.
+
+- 2026-12-17: `/design-test-cases admin-user-management`: 23 rules, 4 invariants, 8 risks, Q-1..Q-9; 23 cases (add, edit,
+  delete an own `QA-` user, own user protection, search and filters, sort, select all, Add User checks, logged-out
+  access). TC-ADM-021 partly covered by TC-LOG-016 (the list page). Save flow per Darina: steps seen only in PIM or
+  not at all are marked "(first run)". Common "own system user" precondition (own employee + ESS user, both deleted).
+
+- 2026-12-17: `/explore-feature Admin > User Management` (4 charters, Chromium 1280x720, saves aborted with
+  `page.route`): username search exact and case-insensitive; Add User username 5-40, unique ("Already exists", case
+  and outer spaces ignored), Employee Name must be picked ("Invalid"); own user "Cannot be deleted" and not
+  selectable; unknown user id shows an empty Edit User form. Spaces-only username search: 422 "Invalid Parameter",
+  empty table, count "(15) Records Found" (3 of 3). Created nothing; 15 users before and after, none `QA-`.
 
 - 2026-12-17: PIM P2 review fixes (all 3): TC-PIM-028 checks the Delete Selected text (case step 2 too); the
   `ownEmployee` comment no longer states an unproven cause; TC-PIM-026 uses one `const` per page button. The new
@@ -287,6 +343,11 @@ the rerun passed).
 - Top-bar tabs of a module have `href="#"` (by position); profile tabs are real links
   (`.orangehrm-tabs-item[href=...]`). Field messages appear ~1 s after Save: assert with waiting `expect`.
 - PIM data is shared and grows (198 -> 210 employees in 15 min): never assert totals or other people's rows.
+- Admin > User Management differs from PIM: its filter Reset is `button.oxd-button--ghost` (`type="button"`, not
+  `reset`), and row actions are trash then pencil: pick them by icon (`button:has(.bi-trash)`,
+  `button:has(.bi-pencil-fill)`), not by position. Our own user "Admin" (id 1, employee empNumber 7) is the shared
+  login: never edit, disable or delete it. Clean-up check for users: `GET /web/index.php/api/v2/admin/users?limit=200`
+  -> no `userName` starting with `QA-`.
 
 ## Bugs (tests assert the correct behaviour and fail until fixed)
 

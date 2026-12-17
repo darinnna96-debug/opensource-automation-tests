@@ -1,13 +1,7 @@
-// Area: PIM - Employee List.
-// Basis: explorations/pim.md (2026-12-17, session log #4, #6, #9, #10, #14, #17, #18, #33-#36), test-cases/pim.md.
-// Cases: TC-PIM-002, TC-PIM-003, TC-PIM-004, TC-PIM-006, TC-PIM-007, TC-PIM-024, TC-PIM-026, TC-PIM-027,
-// TC-PIM-028.
-// Data: the test's own employee (ownEmployee fixture: added through the app, deleted afterwards through the API
-// if the test did not delete it); TC-PIM-004, 026 and 027 create nothing.
-// The list is shared demo data: rows are found by the own employee's name, never by position or totals.
+// Employee List: search, hints, paging, ticking and deleting (TC-PIM-002 to 004, 006, 007, 024, 026 to 028).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { TIMEOUT } from '@config/timeouts';
-import { PIM_TEXTS } from '@ui/helpers/pim-texts';
+import { APP_TEXTS } from '@ui/helpers/app-texts';
 import { employeeProfilePath } from '@ui/helpers/app-paths';
 import { uniqueName } from '@ui/helpers/test-data';
 
@@ -15,15 +9,14 @@ test.describe('Employee List', { tag: '@standard' }, () => {
   // Up to 4 slow page loads per test (list, search, reload, profile); ownEmployee has its own time.
   test.describe.configure({ timeout: TIMEOUT.slowTest });
 
-  // TC-PIM-002: the name search is a partial match. The cells are read from the one row found, not from a row
-  // picked by the name.
+  // TC-PIM-002: the name search is a partial match; cells are read from the one row found.
   test('User finds an employee by part of their name', async ({
     ownEmployee,
     employeeListPage,
   }) => {
     await employeeListPage.open();
     await employeeListPage.searchByName(ownEmployee.firstName.slice(0, -3));
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
 
@@ -40,7 +33,7 @@ test.describe('Employee List', { tag: '@standard' }, () => {
   }) => {
     await employeeListPage.open();
     await employeeListPage.searchByEmployeeId(ownEmployee.employeeId);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
 
@@ -49,7 +42,7 @@ test.describe('Employee List', { tag: '@standard' }, () => {
     await expect(employeeListPage.nameCell(row)).toHaveText(ownEmployee.firstName);
 
     await employeeListPage.searchByEmployeeId(ownEmployee.employeeId.slice(0, -1));
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
   });
@@ -62,15 +55,15 @@ test.describe('Employee List', { tag: '@standard' }, () => {
     await employeeListPage.open();
     await employeeListPage.searchByName(uniqueName());
 
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
-    await expect(appToast.infoTitle).toHaveText(PIM_TEXTS.toastInfo);
-    await expect(appToast.infoMessage).toHaveText(PIM_TEXTS.noRecordsFound);
+    await expect(appToast.infoTitle).toHaveText(APP_TEXTS.toastInfo);
+    await expect(appToast.infoMessage).toHaveText(APP_TEXTS.noRecordsFound);
     await expect(employeeListPage.rows).toHaveCount(0);
   });
 
-  // TC-PIM-024: the only hint is the own employee; with no middle name the app puts two spaces between the names.
+  // TC-PIM-024: the only hint is the own employee.
   test('User picks an employee from the name hints and finds only that employee', async ({
     ownEmployee,
     employeeListPage,
@@ -83,12 +76,13 @@ test.describe('Employee List', { tag: '@standard' }, () => {
     await expect(employeeListPage.nameHints).toHaveText([fullName], { timeout: TIMEOUT.response });
 
     await employeeListPage.nameHints.first().click();
+    // With no middle name the app puts two spaces between the names.
     await expect(employeeListPage.nameFilter).toHaveValue(
       new RegExp(`^${ownEmployee.firstName}\\s+${ownEmployee.lastName}$`),
     );
 
     await employeeListPage.searchButton.click();
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
   });
@@ -96,8 +90,9 @@ test.describe('Employee List', { tag: '@standard' }, () => {
   // TC-PIM-027: the total is shared demo data: only its form is checked.
   test('User resets the Employee List filters', async ({ employeeListPage }) => {
     await employeeListPage.open();
+    // An Id no employee has, so the list is empty before Reset.
     await employeeListPage.searchByEmployeeId('QAZZ0000');
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
 
@@ -129,7 +124,7 @@ test.describe('Employee List', { tag: '@standard' }, () => {
   }) => {
     await employeeListPage.open();
     await employeeListPage.searchByName(ownEmployee.firstName);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
 
@@ -137,11 +132,11 @@ test.describe('Employee List', { tag: '@standard' }, () => {
       employeeListPage.employeeRow(ownEmployee.firstName),
     );
     await checkbox.click();
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordSelected);
-    await expect(employeeListPage.deleteSelectedButton).toHaveText('Delete Selected');
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordSelected);
+    await expect(employeeListPage.deleteSelectedButton).toHaveText(APP_TEXTS.deleteSelected);
 
     await checkbox.click();
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound);
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound);
   });
 
   // TC-PIM-006: a deleted employee is gone from the list, also after a reload, and from its own page.
@@ -155,33 +150,33 @@ test.describe('Employee List', { tag: '@standard' }, () => {
   }) => {
     await employeeListPage.open();
     await employeeListPage.searchByName(ownEmployee.firstName);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
 
     const row = employeeListPage.employeeRow(ownEmployee.firstName);
     await employeeListPage.deleteButton(row).click();
-    await expect(confirmDialog.title).toHaveText(PIM_TEXTS.deleteDialogTitle);
-    await expect(confirmDialog.text).toHaveText(PIM_TEXTS.deleteDialogText);
+    await expect(confirmDialog.title).toHaveText(APP_TEXTS.deleteDialogTitle);
+    await expect(confirmDialog.text).toHaveText(APP_TEXTS.deleteDialogText);
 
     await confirmDialog.confirmButton.click();
-    await expect(appToast.successTitle).toHaveText(PIM_TEXTS.toastSuccess, {
+    await expect(appToast.successTitle).toHaveText(APP_TEXTS.toastSuccess, {
       timeout: TIMEOUT.toast,
     });
-    await expect(appToast.successMessage).toHaveText(PIM_TEXTS.toastDeleted);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(appToast.successMessage).toHaveText(APP_TEXTS.toastDeleted);
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
 
     await page.reload();
     await employeeListPage.waitForRows();
     await employeeListPage.searchByName(ownEmployee.firstName);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
 
     await page.goto(employeeProfilePath(ownEmployee.empNumber));
-    await expect(employeeProfilePage.notFoundMessage).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeProfilePage.notFoundMessage).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.page,
     });
   });
@@ -195,22 +190,22 @@ test.describe('Employee List', { tag: '@standard' }, () => {
   }) => {
     await employeeListPage.open();
     await employeeListPage.searchByName(ownEmployee.firstName);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
 
     const row = employeeListPage.employeeRow(ownEmployee.firstName);
     await employeeListPage.deleteButton(row).click();
-    await expect(confirmDialog.title).toHaveText(PIM_TEXTS.deleteDialogTitle);
+    await expect(confirmDialog.title).toHaveText(APP_TEXTS.deleteDialogTitle);
 
     await confirmDialog.cancelButton.click();
     await expect(confirmDialog.dialog).toHaveCount(0);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound);
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound);
 
     await page.reload();
     await employeeListPage.waitForRows();
     await employeeListPage.searchByName(ownEmployee.firstName);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.oneRecordFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
   });

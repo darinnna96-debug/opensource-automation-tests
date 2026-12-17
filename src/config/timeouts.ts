@@ -1,5 +1,5 @@
 // How long the tests wait on the test environment, which can answer slowly under parallel load.
-// Use these instead of numbers; tune them once the app is known.
+// Use these instead of numbers.
 export const TIMEOUT = {
   // The first load of a slow page.
   page: 30_000,

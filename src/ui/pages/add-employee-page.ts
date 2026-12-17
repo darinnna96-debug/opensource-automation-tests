@@ -64,8 +64,7 @@ export class AddEmployeePage extends BasePage {
     await this.usernameInput.waitFor();
   }
 
-  // The message under one field: the field's own input group (the name fields share an outer group, so the
-  // nearest group, never "a group that has the input").
+  // The message under one field: the nearest input group (the name fields share an outer one).
   messageUnder(input: Locator): Locator {
     return input.locator(
       'xpath=ancestor::div[contains(@class,"oxd-input-group")][1]/span[contains(@class,"oxd-input-group__message")]',

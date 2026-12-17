@@ -1,9 +1,6 @@
-// Area: login - submitting the login form.
-// Basis: explorations/login.md (2026-12-17), test-cases/login.md.
-// Cases: TC-LOG-014, TC-LOG-008, TC-LOG-009, TC-LOG-010, TC-LOG-011.
-// Data: the main test account from .env; fake QA- usernames/password for the failed logins. Nothing is created.
+// Submitting the login form with the main account and with fake QA- logins (TC-LOG-008 to 011, 014).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
-import { env } from '@config/env';
+import { env, hasCredentials } from '@config/env';
 import { TIMEOUT } from '@config/timeouts';
 import { LOGIN_TEXTS } from '@ui/helpers/login-texts';
 import { APP_PATHS, urlEndingWith } from '@ui/helpers/app-paths';
@@ -17,6 +14,7 @@ const longUsername = `${QA_PREFIX}${'x'.repeat(300)}`;
 
 test.describe('Login form', { tag: '@critical' }, () => {
   test.use({ storageState: LOGGED_OUT });
+  // The login page can be slow to load on the demo.
   test.describe.configure({ timeout: TIMEOUT.test });
 
   test.beforeEach(async ({ loginPage }) => {
@@ -26,9 +24,9 @@ test.describe('Login form', { tag: '@critical' }, () => {
   // TC-LOG-014: the main flow every other test depends on.
   test('User logs in successfully with valid credentials', async ({ page, loginPage, appHeader }) => {
     // Skipped only locally: in CI a missing secret must fail the run, not hide the main login check.
-    test.skip(!process.env.CI && (!env.userEmail || !env.userPassword), 'TEST_USER_EMAIL/PASSWORD not set');
+    test.skip(!process.env.CI && !hasCredentials, 'TEST_USER_EMAIL/PASSWORD not set');
 
-    await loginPage.login(env.userEmail, env.userPassword);
+    await loginPage.login(env.username, env.password);
 
     await expect(page).toHaveURL(dashboardUrl, { timeout: TIMEOUT.page });
     // The page draws after the URL changes: the first element gets the slow-page wait.

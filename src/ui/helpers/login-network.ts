@@ -6,9 +6,10 @@ import { APP_PATHS } from '@ui/helpers/app-paths';
 // Gives true if it was sent, false if not. Start it before the action, await it after the UI checks.
 export function watchLoginRequest(page: Page): Promise<boolean> {
   return page
-    .waitForRequest((r) => r.method() === 'POST' && r.url().includes(APP_PATHS.loginValidate), {
-      timeout: TIMEOUT.noRequest,
-    })
+    .waitForRequest(
+      (request) => request.method() === 'POST' && request.url().includes(APP_PATHS.loginValidate),
+      { timeout: TIMEOUT.noRequest },
+    )
     .then(
       () => true,
       (error: unknown) => {

@@ -1,3 +1,9 @@
 [   75301ms] [ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/users?limit=50&offset=0&username=+++&sortField=u.userName&sortOrder=ASC:0
 [   86331ms] [ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/users?limit=50&offset=0&username=+&sortField=u.userName&sortOrder=ASC:0
 [   88576ms] [ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/users?limit=50&offset=0&username=+&sortField=u.userName&sortOrder=ASC:0
+[  186561ms] [ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/validation/user-name?userName=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:0
+[  186564ms] Object
+[  251420ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/users/999999:0
+[  251427ms] fe
+[  256329ms] [ERROR] Failed to load resource: the server responded with a status of 422 (Unprocessable Content) @ https://opensource-demo.orangehrmlive.com/web/index.php/api/v2/admin/users/0:0
+[  256371ms] fe

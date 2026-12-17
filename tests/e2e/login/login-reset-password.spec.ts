@@ -1,7 +1,4 @@
-// Area: login - the Reset Password page ("Forgot your password?").
-// Basis: explorations/login.md (2026-12-17, session log #10), test-cases/login.md.
-// Cases: TC-LOG-018, TC-LOG-019, TC-LOG-020.
-// Data: none. A reset is never requested for a username (it would act on a real account).
+// Reset Password page; a reset is never requested, it would act on a real account (TC-LOG-018 to 020).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { env } from '@config/env';
 import { TIMEOUT } from '@config/timeouts';
@@ -14,6 +11,7 @@ const loginUrl = urlEndingWith(env.loginPath);
 
 test.describe('Reset password', { tag: '@critical' }, () => {
   test.use({ storageState: LOGGED_OUT });
+  // The login page can be slow to load on the demo.
   test.describe.configure({ timeout: TIMEOUT.test });
 
   // TC-LOG-018

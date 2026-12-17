@@ -1,7 +1,4 @@
-// Area: login - field checks of the login form before anything is sent.
-// Basis: explorations/login.md (2026-12-17, session log #2, #4-#7), test-cases/login.md.
-// Cases: TC-LOG-001, TC-LOG-002, TC-LOG-003, TC-LOG-004, TC-LOG-005, TC-LOG-007.
-// Data: username `QA-user` / 3 spaces / `Q`, never submitted to the server. Nothing is created.
+// Login form field checks before anything is sent (TC-LOG-001 to 005, 007).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { env } from '@config/env';
 import { TIMEOUT } from '@config/timeouts';
@@ -14,6 +11,7 @@ const loginUrl = urlEndingWith(env.loginPath);
 
 test.describe('Login form validation', { tag: '@critical' }, () => {
   test.use({ storageState: LOGGED_OUT });
+  // The login page can be slow to load on the demo.
   test.describe.configure({ timeout: TIMEOUT.test });
 
   test.beforeEach(async ({ loginPage }) => {

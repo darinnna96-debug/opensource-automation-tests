@@ -1,11 +1,4 @@
-// Area: PIM - Add Employee, field checks (nothing is saved: a required field stays empty or a value is refused).
-// Basis: explorations/pim.md (2026-12-17, session log #19-#27), test-cases/pim.md.
-// Cases: TC-PIM-008, TC-PIM-009, TC-PIM-010, TC-PIM-011, TC-PIM-012, TC-PIM-014, TC-PIM-015, TC-PIM-016,
-// TC-PIM-017, TC-PIM-018, TC-PIM-019.
-// Data: made-up values, never saved; TC-PIM-012 uses the test's own employee (ownEmployee fixture); TC-PIM-016
-// the main test account's username. Field messages appear about 1 s after a change, and after Save only once the
-// server has checked the Employee Id (seen 1.5-2.6 s): every check waits for the message, and a "no message"
-// check comes after a refused value, so the message has to go away.
+// Add Employee field checks; nothing is saved (TC-PIM-008 to 012, 014 to 019).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { TIMEOUT } from '@config/timeouts';
 import { env } from '@config/env';
@@ -21,17 +14,14 @@ test.describe('Add Employee field checks', { tag: '@standard' }, () => {
     page,
     addEmployeePage,
   }) => {
+    const firstNameMessage = addEmployeePage.messageUnder(addEmployeePage.firstNameInput);
+    const lastNameMessage = addEmployeePage.messageUnder(addEmployeePage.lastNameInput);
     await addEmployeePage.open();
     await addEmployeePage.saveButton.click();
 
-    // Save first checks the Employee Id on the server, then shows the messages: allow for the answer.
-    await expect(addEmployeePage.messageUnder(addEmployeePage.firstNameInput)).toHaveText(
-      PIM_TEXTS.required,
-      { timeout: TIMEOUT.response },
-    );
-    await expect(addEmployeePage.messageUnder(addEmployeePage.lastNameInput)).toHaveText(
-      PIM_TEXTS.required,
-    );
+    // Messages show only after the server checks the Employee Id.
+    await expect(firstNameMessage).toHaveText(PIM_TEXTS.required, { timeout: TIMEOUT.response });
+    await expect(lastNameMessage).toHaveText(PIM_TEXTS.required);
     await expect(addEmployeePage.firstNameInput).toHaveClass(/oxd-input--error/);
     await expect(page).toHaveURL(urlEndingWith(APP_PATHS.addEmployee));
   });
@@ -41,19 +31,16 @@ test.describe('Add Employee field checks', { tag: '@standard' }, () => {
     page,
     addEmployeePage,
   }) => {
+    const firstNameMessage = addEmployeePage.messageUnder(addEmployeePage.firstNameInput);
+    const lastNameMessage = addEmployeePage.messageUnder(addEmployeePage.lastNameInput);
     await addEmployeePage.open();
     await addEmployeePage.firstNameInput.fill('   ');
     await addEmployeePage.lastNameInput.fill('   ');
     await addEmployeePage.saveButton.click();
 
-    // Save first checks the Employee Id on the server, then shows the messages: allow for the answer.
-    await expect(addEmployeePage.messageUnder(addEmployeePage.firstNameInput)).toHaveText(
-      PIM_TEXTS.required,
-      { timeout: TIMEOUT.response },
-    );
-    await expect(addEmployeePage.messageUnder(addEmployeePage.lastNameInput)).toHaveText(
-      PIM_TEXTS.required,
-    );
+    // Messages show only after the server checks the Employee Id.
+    await expect(firstNameMessage).toHaveText(PIM_TEXTS.required, { timeout: TIMEOUT.response });
+    await expect(lastNameMessage).toHaveText(PIM_TEXTS.required);
     await expect(page).toHaveURL(urlEndingWith(APP_PATHS.addEmployee));
   });
 
@@ -63,23 +50,20 @@ test.describe('Add Employee field checks', { tag: '@standard' }, () => {
   }) => {
     const name30 = `QA${'q'.repeat(28)}`;
     const name31 = `QA${'q'.repeat(29)}`;
+    const firstNameMessage = addEmployeePage.messageUnder(addEmployeePage.firstNameInput);
+    const middleNameMessage = addEmployeePage.messageUnder(addEmployeePage.middleNameInput);
+    const lastNameMessage = addEmployeePage.messageUnder(addEmployeePage.lastNameInput);
     await addEmployeePage.open();
 
     await addEmployeePage.firstNameInput.fill(name31);
-    await expect(addEmployeePage.messageUnder(addEmployeePage.firstNameInput)).toHaveText(
-      PIM_TEXTS.nameTooLong,
-    );
+    await expect(firstNameMessage).toHaveText(PIM_TEXTS.nameTooLong);
     await addEmployeePage.firstNameInput.fill(name30);
-    await expect(addEmployeePage.messageUnder(addEmployeePage.firstNameInput)).toHaveCount(0);
+    await expect(firstNameMessage).toHaveCount(0);
 
     await addEmployeePage.middleNameInput.fill(name31);
-    await expect(addEmployeePage.messageUnder(addEmployeePage.middleNameInput)).toHaveText(
-      PIM_TEXTS.nameTooLong,
-    );
+    await expect(middleNameMessage).toHaveText(PIM_TEXTS.nameTooLong);
     await addEmployeePage.lastNameInput.fill(name31);
-    await expect(addEmployeePage.messageUnder(addEmployeePage.lastNameInput)).toHaveText(
-      PIM_TEXTS.nameTooLong,
-    );
+    await expect(lastNameMessage).toHaveText(PIM_TEXTS.nameTooLong);
   });
 
   // TC-PIM-011: 11 characters first, then 10: the message must go away.
@@ -88,14 +72,13 @@ test.describe('Add Employee field checks', { tag: '@standard' }, () => {
   }) => {
     const id10 = `QA${Date.now().toString().slice(-8)}`;
     const id11 = `${id10}9`;
+    const employeeIdMessage = addEmployeePage.messageUnder(addEmployeePage.employeeIdInput);
     await addEmployeePage.open();
 
     await addEmployeePage.employeeIdInput.fill(id11);
-    await expect(addEmployeePage.messageUnder(addEmployeePage.employeeIdInput)).toHaveText(
-      PIM_TEXTS.employeeIdTooLong,
-    );
+    await expect(employeeIdMessage).toHaveText(PIM_TEXTS.employeeIdTooLong);
     await addEmployeePage.employeeIdInput.fill(id10);
-    await expect(addEmployeePage.messageUnder(addEmployeePage.employeeIdInput)).toHaveCount(0);
+    await expect(employeeIdMessage).toHaveCount(0);
   });
 
   // TC-PIM-012: the test's own employee's Id, never another person's.
@@ -103,20 +86,23 @@ test.describe('Add Employee field checks', { tag: '@standard' }, () => {
     ownEmployee,
     addEmployeePage,
   }) => {
+    const employeeIdMessage = addEmployeePage.messageUnder(addEmployeePage.employeeIdInput);
     await addEmployeePage.open();
     await addEmployeePage.employeeIdInput.fill(ownEmployee.employeeId);
 
     // The app checks the Id on the server: allow for the answer.
-    await expect(addEmployeePage.messageUnder(addEmployeePage.employeeIdInput)).toHaveText(
-      PIM_TEXTS.employeeIdExists,
-      { timeout: TIMEOUT.response },
-    );
+    await expect(employeeIdMessage).toHaveText(PIM_TEXTS.employeeIdExists, {
+      timeout: TIMEOUT.response,
+    });
   });
 
   // TC-PIM-014
   test('User must fill in a username and password when creating login details', async ({
     addEmployeePage,
   }) => {
+    const usernameMessage = addEmployeePage.messageUnder(addEmployeePage.usernameInput);
+    const passwordMessage = addEmployeePage.messageUnder(addEmployeePage.passwordInput);
+    const confirmMessage = addEmployeePage.messageUnder(addEmployeePage.confirmPasswordInput);
     await addEmployeePage.open();
     await addEmployeePage.showLoginDetails();
     await expect(addEmployeePage.usernameInput).toBeVisible();
@@ -126,36 +112,27 @@ test.describe('Add Employee field checks', { tag: '@standard' }, () => {
     await expect(addEmployeePage.enabledStatusRadio).toBeChecked();
 
     await addEmployeePage.saveButton.click();
-    // Save first checks the Employee Id on the server, then shows the messages: allow for the answer.
-    await expect(addEmployeePage.messageUnder(addEmployeePage.usernameInput)).toHaveText(
-      PIM_TEXTS.required,
-      { timeout: TIMEOUT.response },
-    );
-    await expect(addEmployeePage.messageUnder(addEmployeePage.passwordInput)).toHaveText(
-      PIM_TEXTS.required,
-    );
-    await expect(addEmployeePage.messageUnder(addEmployeePage.confirmPasswordInput)).toHaveText(
-      PIM_TEXTS.passwordsDoNotMatch,
-    );
+    // Messages show only after the server checks the Employee Id.
+    await expect(usernameMessage).toHaveText(PIM_TEXTS.required, { timeout: TIMEOUT.response });
+    await expect(passwordMessage).toHaveText(PIM_TEXTS.required);
+    await expect(confirmMessage).toHaveText(PIM_TEXTS.passwordsDoNotMatch);
   });
 });
 
 test.describe('Add Employee login details checks', { tag: '@standard' }, () => {
+  // The Add Employee page is slow to load on the demo.
   test.describe.configure({ timeout: TIMEOUT.test });
-  // Username and Password are checked on the server after each change (the username's unique check,
-  // POST /auth/public/validation/password; seen up to 3.2 s): their messages wait for the answer.
+  // Username and Password are checked on the server after each change (seen up to 3.2 s).
   const serverAnswer = { timeout: TIMEOUT.response };
 
   // As TC-PIM-014 after Save: login details on, Save clicked with empty fields (the checks are active).
   test.beforeEach(async ({ addEmployeePage }) => {
+    const usernameMessage = addEmployeePage.messageUnder(addEmployeePage.usernameInput);
     await addEmployeePage.open();
     await addEmployeePage.showLoginDetails();
     await addEmployeePage.saveButton.click();
-    // Save first checks the Employee Id on the server, then shows the messages: allow for the answer.
-    await expect(addEmployeePage.messageUnder(addEmployeePage.usernameInput)).toHaveText(
-      PIM_TEXTS.required,
-      { timeout: TIMEOUT.response },
-    );
+    // Messages show only after the server checks the Employee Id.
+    await expect(usernameMessage).toHaveText(PIM_TEXTS.required, { timeout: TIMEOUT.response });
   });
 
   // TC-PIM-015
@@ -174,12 +151,10 @@ test.describe('Add Employee login details checks', { tag: '@standard' }, () => {
 
   // TC-PIM-016
   test('User cannot use a username that already exists', async ({ addEmployeePage }) => {
-    await addEmployeePage.usernameInput.fill(env.userEmail);
+    const usernameMessage = addEmployeePage.messageUnder(addEmployeePage.usernameInput);
+    await addEmployeePage.usernameInput.fill(env.username);
 
-    await expect(addEmployeePage.messageUnder(addEmployeePage.usernameInput)).toHaveText(
-      PIM_TEXTS.usernameExists,
-      serverAnswer,
-    );
+    await expect(usernameMessage).toHaveText(PIM_TEXTS.usernameExists, serverAnswer);
   });
 
   // TC-PIM-017: 3, then 65, then 64 characters on one form: the last message must go away.
@@ -198,12 +173,10 @@ test.describe('Add Employee login details checks', { tag: '@standard' }, () => {
 
   // TC-PIM-018: long enough, but no number.
   test('User cannot set a password without a number', async ({ addEmployeePage }) => {
+    const passwordMessage = addEmployeePage.messageUnder(addEmployeePage.passwordInput);
     await addEmployeePage.passwordInput.fill('abcdefgh');
 
-    await expect(addEmployeePage.messageUnder(addEmployeePage.passwordInput)).toHaveText(
-      PIM_TEXTS.passwordNeedsNumber,
-      serverAnswer,
-    );
+    await expect(passwordMessage).toHaveText(PIM_TEXTS.passwordNeedsNumber, serverAnswer);
   });
 
   // TC-PIM-019: equal passwords first, so the message (already there after the empty Save) has to go away and

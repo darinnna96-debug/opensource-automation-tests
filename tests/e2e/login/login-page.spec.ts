@@ -1,7 +1,4 @@
-// Area: login - the login page itself (focus, footer links, phone-sized screen).
-// Basis: explorations/login.md (2026-12-17, session log #1, #13; Flows "Empty submit"), test-cases/login.md.
-// Cases: TC-LOG-006, TC-LOG-028, TC-LOG-029.
-// Data: none (nothing is sent or created; the external sites are never opened).
+// The login page: focus, social links, phone-sized screen; external sites never opened (TC-LOG-006, 028, 029).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { TIMEOUT } from '@config/timeouts';
 import { LOGGED_OUT } from '@ui/helpers/session';
@@ -17,6 +14,7 @@ const phoneScreen = { width: 375, height: 812 };
 
 test.describe('Login page', { tag: '@standard' }, () => {
   test.use({ storageState: LOGGED_OUT });
+  // The login page can be slow to load on the demo.
   test.describe.configure({ timeout: TIMEOUT.test });
 
   test.beforeEach(async ({ loginPage }) => {

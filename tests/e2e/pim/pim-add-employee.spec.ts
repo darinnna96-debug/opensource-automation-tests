@@ -1,10 +1,7 @@
-// Area: PIM - Add Employee.
-// Basis: explorations/pim.md (2026-12-17, session log #30, #31), test-cases/pim.md.
-// Cases: TC-PIM-001, TC-PIM-013.
-// Data: one employee "<employeeFirstName> QA-Employee" with its own 10-digit Employee Id, saved with the saved
-// session (TC-PIM-013: typed, then cancelled), deleted after the test by the employeeFirstName fixture.
+// Adding an employee, and cancelling; the test's own QA- employee is deleted afterwards (TC-PIM-001, 013).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { TIMEOUT } from '@config/timeouts';
+import { APP_TEXTS } from '@ui/helpers/app-texts';
 import { PIM_TEXTS } from '@ui/helpers/pim-texts';
 import { APP_PATHS, employeeProfileUrl, urlEndingWith } from '@ui/helpers/app-paths';
 import { QA_EMPLOYEE_LAST_NAME, uniqueEmployeeId } from '@ui/helpers/test-data';
@@ -53,7 +50,7 @@ test.describe('Add an employee', { tag: '@standard' }, () => {
     // The list fills its count after it loads: search only then, or the load overwrites the result.
     await employeeListPage.waitForRows();
     await employeeListPage.searchByName(employeeFirstName);
-    await expect(employeeListPage.recordCount).toHaveText(PIM_TEXTS.noRecordsFound, {
+    await expect(employeeListPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
   });

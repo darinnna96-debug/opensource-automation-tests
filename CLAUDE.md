@@ -53,12 +53,15 @@ Workflow for a feature (skills in `.claude/skills/`):
   you change, and check the test accounts are clean afterwards.
 - Shared mutable account state (profile, settings) goes through `src/utils/account-lock.ts`.
 - Test titles say what the user can do or sees, in plain words: "User logs in successfully with valid credentials",
-  "User cannot save an item with an empty name", "Logged-out user ...". Present tense, no "should", no HTTP
-  verbs or status codes unless they are the point; test IDs (TC-XXX-NNN) go in the comment.
+  "User cannot save an item with an empty name", "Logged-out user ...", "Admin ..." (name the role when only it
+  can do the action). Present tense, no "should", no HTTP verbs or status codes unless they are the point; test
+  IDs (TC-XXX-NNN) go in the comment.
 - Never use `waitForTimeout`, never add retries (`toPass`) to make a flaky test pass. Keep tests parallel; use
   serial mode only when shared state forces it.
 - Comments: short, one or two lines, say what is checked and why; no long explanations.
-  File header: area, test basis (spec section / exploration), case ids, test data. Over each test:
+  File header: one sentence on one line: what the file tests, a data or safety note only when it matters, and the
+  case ids, e.g. `// Add Employee field checks; nothing is saved (TC-PIM-008 to 012, 014 to 019).` (the basis is in
+  the test-case document). Over each test:
   `// TC-XXX-NNN: <purpose, only if not obvious>. Known bug: BUG-xx.` (the bug part only on `@known-bug` tests).
   Inside a test only "why" comments (waits, mocks, locks, request checks); no history or dates.
 

@@ -10,7 +10,7 @@ classes, dialogs, toasts, slow pages) here as they are found.
 | UI specs | `tests/e2e/<area>/<area>-<flow>.spec.ts` (e.g. `tests/e2e/login/login-submit.spec.ts`) |
 | Page objects | `src/ui/pages/<page>.ts` extending `BasePage`; dialogs and parts in `src/ui/pages/components/` |
 | Fixtures | `src/ui/fixtures/ui-fixtures.ts` (`import { test, expect } from '@ui/fixtures/ui-fixtures'`) |
-| Helpers | `src/ui/helpers/`: `test-data.ts` (`uniqueName()`, `QA_PREFIX`, `UNKNOWN_USER`, `xpathString()`); `app-paths.ts` (`APP_PATHS`, `urlEndingWith()` for `toHaveURL`); `session.ts` (`LOGGED_OUT`); `login-network.ts` (`watchLoginRequest()`); add `<area>-texts.ts` (expected texts), `<area>-network.ts` (waits, request checks, mocks) per area |
+| Helpers | `src/ui/helpers/`: `test-data.ts` (`uniqueName()`, `QA_PREFIX`, `UNKNOWN_USER`, `xpathString()`); `app-paths.ts` (`APP_PATHS`, `urlEndingWith()` for `toHaveURL`); `session.ts` (`LOGGED_OUT`); `login-network.ts` (`watchLoginRequest()`); `app-texts.ts` (`APP_TEXTS`: texts of the shared list, delete dialog and toasts); add `<area>-texts.ts` (expected texts), `<area>-network.ts` (waits, request checks, mocks) per area |
 | Timeouts | `src/config/timeouts.ts` (`TIMEOUT.page`, `.response`, `.toast`, `.noRequest`, `.test`, `.slowTest`, `.lock`) |
 | Locks | `src/utils/account-lock.ts` |
 | Projects | `setup` (logs in once, `playwright/.auth/user.json`), `e2e-chromium`, `e2e-firefox`, `e2e-webkit` |
@@ -51,11 +51,14 @@ listedItem(name: string): Locator {
 | `resetPasswordPage` | the Reset Password page object (`open()` waits for its form) |
 | `appHeader` | the top bar after login (`topBar`, `pageTitle`, `userMenu`, `logoutItem`, `logout()`); `toHaveCount(0)` on `topBar` = logged out. `logout()` only after the test's own login in a `LOGGED_OUT` context (`login/login-session.spec.ts`), never with the saved session |
 
-| `appToast` | the success and info toasts (`successTitle`, `successMessage`, `infoTitle`, `infoMessage`); check right after the action, they close by themselves |
+| `appToast` | the success, info and error toasts (`successTitle`, `successMessage`, `infoTitle`, `infoMessage`, `errorTitle`, `errorMessage`); check right after the action, they close by themselves |
 | `confirmDialog` | the "Are you Sure?" dialog (`title`, `text`, `cancelButton`, `confirmButton`) |
 | `addEmployeePage`, `employeeListPage`, `employeeProfilePage` | PIM pages (`addEmployee(first, last, id)`, `showLoginDetails()`, `messageUnder(input)` for a field's own message, `searchByName()`, `searchByEmployeeId()`, `typeNameForHints()` + `nameHints`, `resetButton`, `pageButtons`, `employeeRow(firstName)`, `idCell/nameCell/lastNameCell(row)`, `rowCheckbox(row)`, `deleteSelectedButton`, `deleteButton(row)`, profile `saveButton`, `notFoundMessage`) |
 | `employeeFirstName` | a unique `QA-` first name for an employee the test adds; every employee with it is deleted after the test through the API (`deleteQaEmployees()` in `helpers/pim-api.ts`, which throws if one is left) |
 | `ownEmployee` | a new PIM employee (`firstName` = `employeeFirstName`, `lastName` "QA-Employee", own `employeeId`, `empNumber`), added through Add Employee with its own fixture timeout; a refused Save fails with the field messages; a Save with no answer in 30 s fails only after the server's answer to the save (so the teardown can delete a slow save) |
+| `systemUsersPage`, `addUserPage` | Admin > User Management (`searchByUsername()`, `userRow(username)`, `roleCell/employeeNameCell/statusCell(row)`, `deleteButton(row)` by its trash icon (Delete comes before Edit here); `addEssUser({ employeeFirstName, username, password })` picks role ESS, the employee's hint and Enabled, `employeeHint(firstName)`, `fieldMessages`) |
+| `ownUsername` | a unique `QA-` username for a system user the test adds; every user with it is deleted after the test through the API (`deleteQaUsers()` in `helpers/admin-api.ts`), always before the employee (depends on `employeeFirstName`). Its teardown blocks a user save the page has not sent yet and waits for one already sent, so a test that saves the user itself (TC-ADM-001) leaves nothing |
+| `ownSystemUser` | a new ESS user (`username` = `ownUsername`, Enabled) for an `ownEmployee`, added through Add User with `testPassword()` (made up per run, never printed); own fixture timeout; refused / no-answer handling as `ownEmployee`. Never edit or delete the main test user (`env.username`, the shared "Admin") |
 
 Add a row for every new fixture. A fixture prepares before the test and cleans up after it, even on failure:
 
