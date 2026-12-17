@@ -8,7 +8,7 @@ import { ResetPasswordPage } from '@ui/pages/reset-password-page';
 import { AddEmployeePage } from '@ui/pages/add-employee-page';
 import { EmployeeListPage } from '@ui/pages/employee-list-page';
 import { EmployeeProfilePage } from '@ui/pages/employee-profile-page';
-import { employeeProfileUrl } from '@ui/helpers/app-paths';
+import { APP_PATHS, employeeProfileUrl } from '@ui/helpers/app-paths';
 import { deleteQaEmployees } from '@ui/helpers/pim-api';
 import { QA_EMPLOYEE_LAST_NAME, uniqueEmployeeId, uniqueName } from '@ui/helpers/test-data';
 
@@ -74,6 +74,15 @@ export const test = base.extend<UiFixtures>({
     async ({ page, addEmployeePage, employeeFirstName }, use) => {
       const employeeId = uniqueEmployeeId();
       await addEmployeePage.open();
+      // The server's answer to Save, watched from before the click. Caught here: it is awaited only on failure.
+      const saveAnswer = page
+        .waitForResponse(
+          (response) =>
+            response.request().method() === 'POST' &&
+            new URL(response.url()).pathname === APP_PATHS.employeesApi,
+          { timeout: 2 * TIMEOUT.page },
+        )
+        .catch(() => null);
       await addEmployeePage.addEmployee(employeeFirstName, QA_EMPLOYEE_LAST_NAME, employeeId);
       // Save goes to the profile URL, or stays with a message under a field. Only the save matters: do not wait
       // for the profile page to be drawn (slow on the demo, and the tests open other pages).
@@ -92,8 +101,14 @@ export const test = base.extend<UiFixtures>({
         const messages = await addEmployeePage.fieldMessages.allTextContents();
         throw new Error(`Add Employee was not saved: ${messages.join('; ')}`);
       }
-      if (outcome === 'no answer')
-        throw new Error('Add Employee: no profile URL and no field message after Save');
+      if (outcome === 'no answer') {
+        // A slow save can still finish on the server: wait for its answer, so the employeeFirstName teardown
+        // finds an employee whose save finished late.
+        const answer = await saveAnswer;
+        throw new Error(
+          `Add Employee: no profile URL and no field message after Save (save answer: ${answer?.status() ?? 'none'})`,
+        );
+      }
       const empNumber = Number(employeeProfileUrl.exec(page.url())?.[1]);
       await use({
         firstName: employeeFirstName,
@@ -102,7 +117,8 @@ export const test = base.extend<UiFixtures>({
         empNumber,
       });
     },
-    { timeout: TIMEOUT.test },
+    // Open (30 s), the save (30 s), and on failure up to 30 s more for the save's answer.
+    { timeout: TIMEOUT.slowTest },
   ],
 });
 

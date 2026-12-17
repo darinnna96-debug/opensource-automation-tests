@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17   Based on: explorations/pim.md (2026-12-17), bug-reports.md (BUG-01, BUG-02),
   .claude/qa-project-context.md; no product specification
-- Status: approved by Darina 2026-12-17; P0 and P1 automated
+- Status: approved by Darina 2026-12-17; P0, P1 and the Ready P2 cases automated
 
 ## Summary
 | | P0 | P1 | P2 | Total |
@@ -10,7 +10,7 @@
 | UI | 3 | 13 | 12 | 28 |
 | Manual | 0 | 0 | 0 | 0 |
 
-Covered: 16 (all P0 and P1)   Partly: 0   Missing: 12 (P2)   Blocked: 3 (TC-PIM-022, 023, 025)
+Covered: 25 (all P0 and P1, 9 P2)   Partly: 0   Missing: 3 (the Blocked P2 cases)   Blocked: 3 (TC-PIM-022, 023, 025)
 
 Not designed (not explored): another role (ESS user, no saved session), saving with login details (creates a user
 account), photo upload, the profile tabs other than Personal Details, Configuration and Reports pages, bulk delete.
@@ -87,31 +87,31 @@ account), photo upload, the profile tabs other than Personal Details, Configurat
 | R-1 | TC-PIM-001 | Add an employee, see the profile | Happy path | P0 | UI | covered: `pim/pim-add-employee.spec.ts` |
 | R-16, R-17 | TC-PIM-002 | Find the employee by part of the name | Happy path | P1 | UI | covered: `pim/pim-employee-list.spec.ts` |
 | R-16 | TC-PIM-003 | Find the employee by the exact Employee Id | Happy path | P1 | UI | covered: `pim/pim-employee-list.spec.ts` |
-| R-19 | TC-PIM-004 | Search without a match | Negative | P2 | UI | missing |
+| R-19 | TC-PIM-004 | Search without a match | Negative | P2 | UI | covered: `pim/pim-employee-list.spec.ts` |
 | R-23 | TC-PIM-005 | Edit the middle name, kept after reload | Happy path, State | P1 | UI | covered: `pim/pim-employee-profile.spec.ts` |
 | R-25, INV-1 | TC-PIM-006 | Delete from the list, gone in search and profile | Happy path, State | P0 | UI | covered: `pim/pim-employee-list.spec.ts` |
 | R-24 | TC-PIM-007 | Cancel the delete, employee stays | Negative | P1 | UI | covered: `pim/pim-employee-list.spec.ts` |
 | R-2 | TC-PIM-008 | Save with empty names | Negative | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
-| R-3 | TC-PIM-009 | Names of only spaces | Boundary | P2 | UI | missing |
+| R-3 | TC-PIM-009 | Names of only spaces | Boundary | P2 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-4 | TC-PIM-010 | Names 30 / 31 characters | Boundary | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-5 | TC-PIM-011 | Employee Id 10 / 11 characters | Boundary | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-6 | TC-PIM-012 | Employee Id already used | Negative | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
-| R-7 | TC-PIM-013 | Cancel Add Employee | Negative, State | P2 | UI | missing |
+| R-7 | TC-PIM-013 | Cancel Add Employee | Negative, State | P2 | UI | covered: `pim/pim-add-employee.spec.ts` |
 | R-8, R-11 | TC-PIM-014 | Login details required, Status default | Negative | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-9 | TC-PIM-015 | Username 4 / 40 / 41 characters | Boundary | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-10 | TC-PIM-016 | Username already used | Negative | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-12, R-13 | TC-PIM-017 | Password 3 / 64 / 65 characters | Boundary | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
-| R-14 | TC-PIM-018 | Password without a number | Negative | P2 | UI | missing |
+| R-14 | TC-PIM-018 | Password without a number | Negative | P2 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-15 | TC-PIM-019 | Passwords do not match | Negative | P1 | UI | covered: `pim/pim-add-employee-validation.spec.ts` |
 | R-28 | TC-PIM-020 | Logged out: Add Employee, profile, Reports | Permissions | P0 | UI | covered: `login/login-access.spec.ts` (with TC-LOG-016) |
-| R-27 | TC-PIM-021 | Unknown employee number | State | P2 | UI | missing |
+| R-27 | TC-PIM-021 | Unknown employee number | State | P2 | UI | covered: `pim/pim-employee-profile.spec.ts` |
 | R-29, INV-2 | TC-PIM-022 | Employee Id search longer than 10 | Negative | P2 | UI | missing (Blocked Q-1, BUG-01) |
 | R-30 | TC-PIM-023 | Non-numeric employee number | Error handling | P2 | UI | missing (Blocked Q-5, BUG-02) |
-| R-18 | TC-PIM-024 | Pick an employee from the name hints | Happy path | P2 | UI | missing |
+| R-18 | TC-PIM-024 | Pick an employee from the name hints | Happy path | P2 | UI | covered: `pim/pim-employee-list.spec.ts` |
 | R-22 | TC-PIM-025 | Sort by last name descending | Happy path | P2 | UI | missing (Blocked Q-4) |
-| R-21 | TC-PIM-026 | Go to page 2 | Happy path | P2 | UI | missing |
-| R-20, INV-2 | TC-PIM-027 | Reset the filters | State | P2 | UI | missing |
-| R-26 | TC-PIM-028 | Tick an employee row | Happy path | P2 | UI | missing |
+| R-21 | TC-PIM-026 | Go to page 2 | Happy path | P2 | UI | covered: `pim/pim-employee-list.spec.ts` |
+| R-20, INV-2 | TC-PIM-027 | Reset the filters | State | P2 | UI | covered: `pim/pim-employee-list.spec.ts` |
+| R-26 | TC-PIM-028 | Tick an employee row | Happy path | P2 | UI | covered: `pim/pim-employee-list.spec.ts` |
 
 Risk rows: shared data (15) -> every case finds its own `QA-` employee by name (002, 003, 006, 007, 028) and never
 asserts totals; leftover data (9) -> clean-up in every case that creates (see "Own employee"); same pre-filled Id
@@ -134,7 +134,10 @@ and the later save failed with "Employee Id already exists" (risk 9 seen). A 10-
 #### Add Employee without saving
 Validation cases (008-019) never complete a valid form: a required name is empty or a value is invalid, so Save is
 refused in the form. Field messages appear about 1 s after Save or a change (seen #19): wait for the message text,
-and use a fresh page for each value when a step follows another quickly (seen #27). Passwords and usernames are
+and use a fresh page for each value when a step follows another quickly (seen #27). The server takes part: Save
+shows no message until the Employee Id check (`/core/validation/unique`) answers, and Username and Password changes
+wait for the server's check (`POST /auth/public/validation/password`); seen 1.5-3.2 s, more under load, so these
+checks wait `TIMEOUT.response` (seen when writing the P2 tests). Passwords and usernames are
 made-up `QA` / test strings, never a real account's password, and never saved.
 
 ### Add
@@ -184,7 +187,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Boundary   Tag: @standard
 - Rule: R-3 (seen #21)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-add-employee-validation.spec.ts` "User cannot add an employee whose names are only spaces"
 - Preconditions: on `/web/index.php/pim/addEmployee`.
 - Test data: First Name "   ", Last Name "   " (three spaces each)
 
@@ -247,16 +250,17 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-7 (seen #30)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-add-employee.spec.ts` "User leaves Add Employee with Cancel and nothing is saved"
 - Preconditions: on `/web/index.php/pim/addEmployee`.
-- Test data: First Name `uniqueName('QA-Cancel')`, Last Name "QA-Employee"
+- Test data: First Name `uniqueName()` (the `employeeFirstName` fixture), Last Name "QA-Employee"
 
 | # | Action | Expected result |
 |---|---|---|
 | 1 | Type the First Name and the Last Name, click Cancel | URL `/web/index.php/pim/viewEmployeeList` |
 | 2 | Type the First Name in Employee Name, click Search | Count: "No Records Found" |
 
-- Notes: Cancel `.orangehrm-card-container form button.oxd-button--ghost`. If step 2 finds a row, delete it.
+- Notes: Cancel `.orangehrm-card-container form button.oxd-button--ghost`. If step 2 finds a row, delete it (the
+  `employeeFirstName` fixture's teardown does).
 
 ### TC-PIM-014 - User must fill in a username and password when creating login details
 - Priority: P1   Level: UI   Category: Negative   Tag: @standard
@@ -327,7 +331,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-14 (seen #24)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-add-employee-validation.spec.ts` "User cannot set a password without a number"
 - Preconditions: as TC-PIM-014 after step 3.
 - Test data: "abcdefgh"
 
@@ -395,9 +399,9 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-19 (seen #4)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-employee-list.spec.ts` "User sees "No Records Found" when no employee matches the search"
 - Preconditions: on the Employee List.
-- Test data: Employee Name `uniqueName('QA-Nobody')`
+- Test data: Employee Name `uniqueName()` (a new `QA-` name, so nobody has it)
 
 | # | Action | Expected result |
 |---|---|---|
@@ -412,7 +416,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-18 (seen #7, #10)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-employee-list.spec.ts` "User picks an employee from the name hints and finds only that employee"
 - Preconditions: own employee exists; on the Employee List.
 - Test data: the own employee's First Name
 
@@ -424,13 +428,14 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 
 - Notes: hints `.oxd-autocomplete-dropdown [role="option"]`; with no middle name the app shows two spaces between
   first and last name (seen #10), so compare with whitespace normalized. Key by key: `fill()` alone did not always
-  open the hints (#12).
+  open the hints (#12). The dropdown first shows a "Searching...." option, then the employees (seen when writing
+  the test): wait for the expected hint, not for any option.
 
 ### TC-PIM-027 - User resets the Employee List filters
 - Priority: P2   Level: UI   Category: State   Tag: @standard
 - Rule: R-20 (seen #6)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-employee-list.spec.ts` "User resets the Employee List filters"
 - Preconditions: on the Employee List.
 - Test data: Employee Id "QAZZ0000" (10 or fewer characters, matches nobody)
 
@@ -447,7 +452,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-21 (seen #14)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-employee-list.spec.ts` "User goes to the second page of the Employee List"
 - Preconditions: on the Employee List; the demo has more than 50 employees (seen 198-384).
 - Test data: none
 
@@ -555,18 +560,18 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-26 (seen #18)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-employee-list.spec.ts` "User ticks an employee row and sees the selection"
 - Preconditions: own employee exists; on the Employee List, searched by its First Name.
 - Test data: the own employee's First Name
 
 | # | Action | Expected result |
 |---|---|---|
 | 1 | Tick the row's checkbox | Text "(1) Record Selected" |
-| 2 | Look next to it | Delete Selected button (`button.oxd-button--label-danger`) visible |
+| 2 | Look next to it | Delete Selected button (`button.oxd-button--label-danger`) with the text "Delete Selected" |
 | 3 | Untick the checkbox | Count: "(1) Record Found" |
 
-- Notes: never click Delete Selected here. Checkbox `.oxd-table-card input[type="checkbox"]` (no `force` in tests:
-  try a click on its `.oxd-checkbox-input` first, check on the real list); area `.orangehrm-horizontal-padding`.
+- Notes: never click Delete Selected here. Checkbox: a click on the row's `.oxd-checkbox-input` ticks it, no
+  `force` needed (seen when writing the test); area `.orangehrm-horizontal-padding`.
 
 ### Open by URL and access
 
@@ -593,7 +598,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 - Priority: P2   Level: UI   Category: State   Tag: @standard
 - Rule: R-27 (seen #36)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/pim/pim-employee-profile.spec.ts` "User who opens an employee number that does not exist sees "No Records Found""
 - Preconditions: logged in.
 - Test data: `/web/index.php/pim/viewPersonalDetails/empNumber/999999`
 
@@ -602,7 +607,8 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 | 1 | Open the URL | URL stays `/web/index.php/pim/viewPersonalDetails/empNumber/999999` |
 | 2 | Look at the page | Text "No Records Found" |
 
-- Notes: 999999 is far above the numbers seen (up to 496); same locator note as TC-PIM-006 step 7.
+- Notes: 999999 is far above the numbers seen (up to 496); same locator note as TC-PIM-006 step 7. The test checks
+  the URL after the text: the URL "stays" only means something once the page has loaded.
 
 ### TC-PIM-023 - User who opens an employee page with a non-numeric number sees no server error
 - Priority: P2   Level: UI   Category: Error handling   Tag: @standard

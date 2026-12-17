@@ -51,11 +51,11 @@ listedItem(name: string): Locator {
 | `resetPasswordPage` | the Reset Password page object (`open()` waits for its form) |
 | `appHeader` | the top bar after login (`topBar`, `pageTitle`, `userMenu`, `logoutItem`, `logout()`); `toHaveCount(0)` on `topBar` = logged out. `logout()` only after the test's own login in a `LOGGED_OUT` context (`login/login-session.spec.ts`), never with the saved session |
 
-| `appToast` | the success toast (`successTitle`, `successMessage`); check right after the action, it closes by itself |
+| `appToast` | the success and info toasts (`successTitle`, `successMessage`, `infoTitle`, `infoMessage`); check right after the action, they close by themselves |
 | `confirmDialog` | the "Are you Sure?" dialog (`title`, `text`, `cancelButton`, `confirmButton`) |
-| `addEmployeePage`, `employeeListPage`, `employeeProfilePage` | PIM pages (`addEmployee(first, last, id)`, `showLoginDetails()`, `messageUnder(input)` for a field's own message, `searchByName()`, `searchByEmployeeId()`, `employeeRow(firstName)`, `idCell/nameCell/lastNameCell(row)`, `deleteButton(row)`, profile `saveButton`, `notFoundMessage`) |
+| `addEmployeePage`, `employeeListPage`, `employeeProfilePage` | PIM pages (`addEmployee(first, last, id)`, `showLoginDetails()`, `messageUnder(input)` for a field's own message, `searchByName()`, `searchByEmployeeId()`, `typeNameForHints()` + `nameHints`, `resetButton`, `pageButtons`, `employeeRow(firstName)`, `idCell/nameCell/lastNameCell(row)`, `rowCheckbox(row)`, `deleteSelectedButton`, `deleteButton(row)`, profile `saveButton`, `notFoundMessage`) |
 | `employeeFirstName` | a unique `QA-` first name for an employee the test adds; every employee with it is deleted after the test through the API (`deleteQaEmployees()` in `helpers/pim-api.ts`, which throws if one is left) |
-| `ownEmployee` | a new PIM employee (`firstName` = `employeeFirstName`, `lastName` "QA-Employee", own `employeeId`, `empNumber`), added through Add Employee with its own fixture timeout; a refused Save fails with the field messages |
+| `ownEmployee` | a new PIM employee (`firstName` = `employeeFirstName`, `lastName` "QA-Employee", own `employeeId`, `empNumber`), added through Add Employee with its own fixture timeout; a refused Save fails with the field messages; a Save with no answer in 30 s fails only after the server's answer to the save (so the teardown can delete a slow save) |
 
 Add a row for every new fixture. A fixture prepares before the test and cleans up after it, even on failure:
 

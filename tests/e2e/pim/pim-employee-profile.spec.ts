@@ -1,11 +1,12 @@
 // Area: PIM - Employee profile, Personal Details.
-// Basis: explorations/pim.md (2026-12-17, session log #32), test-cases/pim.md.
-// Cases: TC-PIM-005.
-// Data: the test's own employee (ownEmployee fixture: added through the app, deleted afterwards through the API).
+// Basis: explorations/pim.md (2026-12-17, session log #32, #36), test-cases/pim.md.
+// Cases: TC-PIM-005, TC-PIM-021.
+// Data: the test's own employee (ownEmployee fixture: added through the app, deleted afterwards through the API);
+// TC-PIM-021 creates nothing.
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { TIMEOUT } from '@config/timeouts';
 import { PIM_TEXTS } from '@ui/helpers/pim-texts';
-import { employeeProfilePath } from '@ui/helpers/app-paths';
+import { employeeProfilePath, urlEndingWith } from '@ui/helpers/app-paths';
 
 test.describe('Employee profile', { tag: '@standard' }, () => {
   // The profile, the save and a reload: up to 4 slow waits; ownEmployee has its own time.
@@ -36,5 +37,19 @@ test.describe('Employee profile', { tag: '@standard' }, () => {
     await expect(employeeProfilePage.middleNameInput).toHaveValue(middleName, {
       timeout: TIMEOUT.page,
     });
+  });
+
+  // TC-PIM-021: 999999 is far above the employee numbers seen (up to 496).
+  test('User who opens an employee number that does not exist sees "No Records Found"', async ({
+    page,
+    employeeProfilePage,
+  }) => {
+    const unknownProfile = employeeProfilePath(999999);
+    await page.goto(unknownProfile);
+
+    await expect(employeeProfilePage.notFoundMessage).toHaveText(PIM_TEXTS.noRecordsFound, {
+      timeout: TIMEOUT.page,
+    });
+    await expect(page).toHaveURL(urlEndingWith(unknownProfile));
   });
 });

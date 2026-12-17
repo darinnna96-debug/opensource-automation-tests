@@ -33,9 +33,36 @@
   pass on 3 browsers. Reviewed (`reviews/pim-2026-12-17.md`), all 5 findings fixed. P1 automated (13 cases:
   `pim-employee-list`, new `pim-employee-profile` and `pim-add-employee-validation` specs); PIM 16/28 cases, 15
   tests pass on 3 browsers, no `QA-` employee left. P1 reviewed (`reviews/pim-2026-12-17-2.md`), all 4 findings
-  fixed. Not committed. Next: commit, then the P2 cases (TC-PIM-004, 009, 013, 018, 021, 024, 026, 027, 028).
+  fixed. P2 automated (9 cases): PIM 25/28 covered, the other 3 Blocked; 24 PIM tests pass on 3 browsers. One
+  `QA-` employee was left by a slow `ownEmployee` save (deleted); `ownEmployee` now waits for the save's answer
+  before failing. P2 reviewed (`reviews/pim-2026-12-17-3.md`), all 3 findings fixed; 3 browsers 25/25,
+  clean. Not committed. Next: commit; then TC-PIM-022, 023, 025 after the dev team's answers (Q-1, Q-5, Q-4).
 
 ## Status log (newest first)
+
+- 2026-12-17: PIM P2 review fixes (all 3): TC-PIM-028 checks the Delete Selected text (case step 2 too); the
+  `ownEmployee` comment no longer states an unproven cause; TC-PIM-026 uses one `const` per page button. The new
+  check failed when broken; 3 browsers 25/25; clean.
+
+- 2026-12-17: `/review-tests pim` P2 (9 cases + the wait and fixture changes): Approve after fixes (1 Medium:
+  TC-PIM-028 Delete Selected only `toBeVisible`; 2 Low: fixture comment states an unproven cause, TC-PIM-026
+  destructuring). 16 of 17 broken expectations failed; the 17th was a wrong break (it changed the button clicked).
+  3 browsers 25/25; clean.
+
+- 2026-12-17: `ownEmployee`: when Save gets no answer in 30 s, the fixture waits for the server's answer to the
+  save (`POST /api/v2/pim/employees`, watched from before the click) before failing, so the teardown finds a slow
+  save; fixture timeout `TIMEOUT.slowTest`. Proof: giving up 1 ms after Save -> "save answer: 200", employee
+  deleted, nothing left. The control without the wait left nothing either (the save was not sent yet), so the
+  cause of the earlier leftover is still not proven. 3 browsers 25/25; clean.
+
+- 2026-12-17: `/write-ui-tests pim` P2: TC-PIM-004, 024, 026, 027, 028 (list), 009, 018 (Add Employee checks),
+  013 (Cancel, `pim-add-employee`), 021 (profile). Probes: the row checkbox ticks with a click on
+  `.oxd-checkbox-input` (no `force`); name hints show "Searching...." first. Flaky waits found and fixed with
+  `TIMEOUT.response` (no expectation changed): Save shows messages only after the server's Employee Id check, and
+  Username / Password changes wait for a server check (seen up to 3.2 s): `beforeEach` and TC-PIM-008, 009, 014,
+  015, 016, 017, 018. First Firefox run under load: `ownEmployee` gave up after 30 s and one employee
+  ("QA-mxrvmbdnn9tjz", made at 20:12) was left, probably saved after the teardown's search; deleted. 3 browsers
+  25/25 (setup + 24); clean.
 
 - 2026-12-17: PIM P1 review fixes (all 4): `ownEmployee` waits only for the profile URL (`commit`) or a field
   message; TC-PIM-014 checks the Status radio is visible; TC-PIM-003 step 4 (Id without its last digit -> "No
@@ -225,6 +252,12 @@ Dashboard title 儀表板): another demo user had changed the system language (A
 probably; not checked). 3 text checks failed; minutes later the UI was English again and the rerun passed. A
 failure whose "Received" text is in another language is this shared setting, not a bug: rerun, never change the
 expected text. Do not change the language back ourselves (it is someone else's change on the shared demo).
+
+Seen 2026-12-17 (PIM): Add Employee field messages depend on the server. Save shows no message until the Employee
+Id check (`/core/validation/unique`) answers; Username and Password changes wait for a server check
+(`POST /auth/public/validation/password`). 1.5-3.2 s alone, over 5 s with 8 workers: such checks wait
+`TIMEOUT.response`. Under the same load the Add Employee save itself took over 30 s (`ownEmployee` setup failed;
+the rerun passed).
 
 ## UI locator rules
 
