@@ -8,6 +8,18 @@ export function uniqueName(length = 16): string {
   return `${QA_PREFIX}${unique}`.slice(0, Math.max(length, QA_PREFIX.length + 6));
 }
 
+// Last name of every employee a test creates (the first name is a uniqueName()).
+export const QA_EMPLOYEE_LAST_NAME = `${QA_PREFIX}Employee`;
+
+// A 10-digit Employee Id (the field's maximum) for an employee a test creates. The Id the app fills in is the
+// next free number, so parallel tests got the same one and the later save failed with "Employee Id already exists".
+export function uniqueEmployeeId(): string {
+  const random = Math.floor(Math.random() * 1000)
+    .toString()
+    .padStart(3, '0');
+  return `${Date.now().toString().slice(-7)}${random}`;
+}
+
 // A login that matches no account (for failed-login tests; never the shared Admin account, which could get locked).
 export const UNKNOWN_USER = {
   username: `${QA_PREFIX}not-a-user`,

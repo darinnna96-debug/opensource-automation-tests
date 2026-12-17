@@ -1,7 +1,10 @@
 # Test cases: Login
 
-- Date: 2026-12-17   Based on: explorations/login.md (2026-12-17), product spec (none), bug-reports.md (empty)
-- Status: Approved by Darina 2026-12-17 (the Ready cases; Blocked ones wait for their questions)
+- Date: 2026-12-17   Based on: explorations/login.md (2026-12-17, updated with charters 5 and 6), product spec
+  (none), bug-reports.md (empty)
+- Status: Approved by Darina 2026-12-17 (the Ready cases; Blocked ones wait for their questions). Update 2026-12-17:
+  TC-LOG-022, 023, 024 written in full after the logout exploration (Q-5, Q-7 answered), approved by Darina and
+  automated; new Q-12.
 
 ## Summary
 | | P0 | P1 | P2 | Total |
@@ -10,7 +13,8 @@
 | Manual | 0 | 2 | 0 | 2 |
 | Total | 5 | 12 | 12 | 29 |
 
-Covered: 12 (TC-LOG-001, 002, 003, 007, 008, 009, 014, 015, 016, 017, 018, 019)   Partly: 0   Missing: 17   Blocked: 9 (TC-LOG-012, 013, 021, 022, 023, 024, 025, 026, 027)
+Covered: 23 (TC-LOG-001 to 011, 014 to 020, 022 to 024, 028, 029)   Partly: 0   Missing: 6 (all Blocked)
+Blocked: 6 (TC-LOG-012, 013, 021, 025, 026, 027)
 
 ## Rules
 | ID | Rule | Source |
@@ -35,13 +39,15 @@ Covered: 12 (TC-LOG-001, 002, 003, 007, 008, 009, 014, 015, 016, 017, 018, 019) 
 | R-18 | The Username field has the focus when the login page opens | seen (Flows "Empty submit" 1) |
 | R-19 | The footer links to OrangeHRM on LinkedIn, Facebook, Twitter and YouTube, in a new tab | seen #1 (DOM) |
 | R-20 | At 375 px width the fields and Login button are fully visible | seen #13 |
-| R-21 | Logout ends the session and shows the login page | assumed -> Q-7 |
-| R-22 | After login the user returns to the page they first opened | assumed -> Q-5 |
+| R-21 | Logout (user menu) takes the user to `/web/index.php/auth/login`: title "Login", both fields empty, no alert | seen #24 (3 browsers; Q-7 answered) |
+| R-22 | After a login the user returns to the protected page they first opened (seen with `/web/index.php/pim/viewEmployeeList`) | seen #30 (Q-5 answered) |
+| R-23 | After logout the session is ended: a protected page opens the login page again | seen #25 |
+| R-24 | After logout, Back ends on the login page without the top bar (which page Back opens first differs per browser) | seen #28, #29 |
 
 ## Invariants
 | ID | Must always hold | Source |
 |---|---|---|
-| INV-1 | A logged-out user never sees a protected page (no top bar `.oxd-topbar-header`) | seen #11, #12 |
+| INV-1 | A logged-out user never sees a protected page (no top bar `.oxd-topbar-header`) | seen #11, #12, #25; after logout + Back the browser shows its kept copy for a moment (Q-12) |
 | INV-2 | A failed login never logs the user in | seen #15 |
 | INV-3 | Tests never assert on the logged-in user's display name or other demo data they did not create | qa-project-context (shared demo) |
 
@@ -51,7 +57,9 @@ Covered: 12 (TC-LOG-001, 002, 003, 007, 008, 009, 014, 015, 016, 017, 018, 019) 
 | Login with valid credentials breaks (every test depends on it) | 5 | 2 | 10 | R-11 | TC-LOG-014 |
 | A logged-out user reaches a protected page | 5 | 2 | 10 | R-13 | TC-LOG-016, 017 |
 | A wrong login logs the user in (Q-1 was one unexplained case) | 5 | 1 | 5 | R-7, Q-1 | TC-LOG-008 |
-| A logout test ends the shared saved session and breaks parallel tests | 4 | 4 | 16 | exploration RISK | TC-LOG-022, 023: own login in a fresh context |
+| A logout test ends the shared saved session and breaks parallel tests | 4 | 1 | 4 | seen #26: logout ends only its own session | TC-LOG-022, 023, 024: own login in a fresh context anyway |
+| Logout leaves the session usable (someone at the same computer goes on as the user) | 5 | 2 | 10 | R-21, R-23 | TC-LOG-022, 023 |
+| A test checks right after Back and sees the kept logged-in page (Chromium, Firefox) | 3 | 4 | 12 | seen #28, Q-12 | TC-LOG-023: wait for the login page |
 | Wrong-password tries lock the shared Admin account | 5 | 2 | 10 | Q-8 | wrong logins use `QA-` usernames only; TC-LOG-013 manual |
 | A new login of the same user ends older sessions (setup + TC-LOG-014 in parallel) | 4 | 1 | 4 | Q-10 (answered: no) | - |
 | Demo is slow or does not answer | 3 | 5 | 15 | #14, #19 | not a case: `TIMEOUT.page`, `wait-for-app.ts` before calling a failure a bug |
@@ -64,13 +72,14 @@ Covered: 12 (TC-LOG-001, 002, 003, 007, 008, 009, 014, 015, 016, 017, 018, 019) 
 | Q-2 | Is it intended that "Invalid credentials" stays while the user types new values? | TC-LOG-012 |
 | Q-3 | "Forgot your password?" is not reachable with Tab. Intended? | TC-LOG-025 |
 | Q-4 | Login fields have no accessible name (labels not linked). Intended? | TC-LOG-026 |
-| Q-5 | After login, does the user return to the protected page they first opened? | TC-LOG-024 |
+| Q-5 | After login, does the user return to the protected page they first opened? Answered 2026-12-17 (seen #30): yes | - |
 | Q-6 | The user menu does not close with Escape. Intended? | TC-LOG-027 |
-| Q-7 | What exactly happens on Logout (URL, page shown, Back button)? Needs exploration with an own login, not the saved session | TC-LOG-022, 023 |
+| Q-7 | What exactly happens on Logout (URL, page shown, Back button)? Answered 2026-12-17 (seen #24-#29): login page with empty fields, session ended, Back ends on the login page | - |
 | Q-8 | Does a wrong password for an existing username give the same message, and does the account lock after several tries? | TC-LOG-013 |
 | Q-9 | What does the user see when the login request fails (server error, no connection)? | - (a case when answered) |
 | Q-10 | Does a new login of the same user end its older sessions? Answered 2026-12-17 (seen): no, the saved session stays logged in | - |
 | Q-11 | What does Reset Password show for a username, and does it send an email? | TC-LOG-021 |
+| Q-12 | After logout, Back shows the logged-in page (top bar with the user's name and photo, menu) for a moment in Chromium and Firefox before the login page. Intended, or should the pages not be kept by the browser (e.g. `Cache-Control: no-store`)? | - (a case when answered) |
 
 ## Coverage matrix
 | Rule | TC | Scenario | Category | Priority | Level | Existing test |
@@ -78,14 +87,14 @@ Covered: 12 (TC-LOG-001, 002, 003, 007, 008, 009, 014, 015, 016, 017, 018, 019) 
 | R-1, R-2, R-3 | TC-LOG-001 | Empty Username and Password | Negative | P1 | UI | covered: `login/login-validation.spec.ts` |
 | R-2, R-3 | TC-LOG-002 | Username only | Negative | P1 | UI | covered: `login/login-validation.spec.ts` |
 | R-4 | TC-LOG-003 | Spaces-only Username | Boundary | P1 | UI | covered: `login/login-validation.spec.ts` |
-| R-5 | TC-LOG-004 | "Required" goes and comes back | State | P2 | UI | missing |
-| R-6 | TC-LOG-005 | Submit with Enter | Happy path | P2 | UI | missing |
-| R-18 | TC-LOG-006 | Focus on Username on load | Accessibility | P2 | UI | missing |
+| R-5 | TC-LOG-004 | "Required" goes and comes back | State | P2 | UI | covered: `login/login-validation.spec.ts` |
+| R-6 | TC-LOG-005 | Submit with Enter | Happy path | P2 | UI | covered: `login/login-validation.spec.ts` |
+| R-18 | TC-LOG-006 | Focus on Username on load | Accessibility | P2 | UI | covered: `login/login-page.spec.ts` |
 | R-17 | TC-LOG-007 | Password is masked | Happy path | P1 | UI | covered: `login/login-validation.spec.ts` |
 | R-7, INV-2 | TC-LOG-008 | Unknown username + wrong password | Negative | P0 | UI | covered: `login/login-submit.spec.ts` |
 | R-8 | TC-LOG-009 | Fields empty after a failed login | State | P1 | UI | covered: `login/login-submit.spec.ts` |
-| R-9 | TC-LOG-010 | Alert gone after reload | State | P2 | UI | missing |
-| R-10 | TC-LOG-011 | 303-character username | Boundary | P2 | UI | missing |
+| R-9 | TC-LOG-010 | Alert gone after reload | State | P2 | UI | covered: `login/login-submit.spec.ts` |
+| R-10 | TC-LOG-011 | 303-character username | Boundary | P2 | UI | covered: `login/login-submit.spec.ts` |
 | R-7 (Q-2) | TC-LOG-012 | Alert while typing new values | State | P2 | UI | missing (Blocked) |
 | R-7 (Q-8) | TC-LOG-013 | Wrong password for an existing user | Negative | P1 | Manual | missing (Blocked) |
 | R-11 | TC-LOG-014 | Valid credentials | Happy path | P0 | UI | covered: `login/login-submit.spec.ts` |
@@ -94,16 +103,16 @@ Covered: 12 (TC-LOG-001, 002, 003, 007, 008, 009, 014, 015, 016, 017, 018, 019) 
 | R-13 | TC-LOG-017 | Logged-out user opens the site root | Permissions | P1 | UI | covered: `login/login-access.spec.ts` |
 | R-14 | TC-LOG-018 | Open Reset Password | Happy path | P1 | UI | covered: `login/login-reset-password.spec.ts` |
 | R-15 | TC-LOG-019 | Reset Password with empty Username | Negative | P1 | UI | covered: `login/login-reset-password.spec.ts` |
-| R-16 | TC-LOG-020 | Cancel on Reset Password | Happy path | P2 | UI | missing |
+| R-16 | TC-LOG-020 | Cancel on Reset Password | Happy path | P2 | UI | covered: `login/login-reset-password.spec.ts` |
 | (Q-11) | TC-LOG-021 | Reset Password with a username | Happy path | P1 | Manual | missing (Blocked) |
-| R-21 (Q-7) | TC-LOG-022 | Logout | Happy path | P0 | UI | missing (Blocked) |
-| R-21 (Q-7) | TC-LOG-023 | Back after logout | State | P0 | UI | missing (Blocked) |
-| R-22 (Q-5) | TC-LOG-024 | Back to the first page after login | State | P1 | UI | missing (Blocked) |
+| R-21, R-23, INV-1 | TC-LOG-022 | Logout, then a protected page | Happy path | P0 | UI | covered: `login/login-session.spec.ts` |
+| R-24, INV-1 | TC-LOG-023 | Back after logout | State | P0 | UI | covered: `login/login-session.spec.ts` |
+| R-22 | TC-LOG-024 | Back to the first page after login | State | P1 | UI | covered: `login/login-session.spec.ts` |
 | (Q-3) | TC-LOG-025 | Tab to "Forgot your password?" | Accessibility | P2 | UI | missing (Blocked) |
 | (Q-4) | TC-LOG-026 | Field accessible names | Accessibility | P2 | UI | missing (Blocked) |
 | (Q-6) | TC-LOG-027 | Escape closes the user menu | Accessibility | P2 | UI | missing (Blocked) |
-| R-19 | TC-LOG-028 | Footer social links | Happy path | P2 | UI | missing |
-| R-20 | TC-LOG-029 | Phone width | Boundary | P2 | UI | missing |
+| R-19 | TC-LOG-028 | Footer social links | Happy path | P2 | UI | covered: `login/login-page.spec.ts` |
+| R-20 | TC-LOG-029 | Phone width | Boundary | P2 | UI | covered: `login/login-page.spec.ts` |
 
 ## Test cases
 
@@ -424,45 +433,74 @@ describe.
 
 - Notes: never with the shared Admin username (may send a real email / change the account).
 
+### Logout
+
+Common precondition for TC-LOG-022 and 023: the test logs in on its own in a fresh context (login page, then the
+test user's username and password, LOGIN -> `/web/index.php/dashboard/index`), never with the shared saved session.
+Logging out ends only the session it is done in (seen #26), so the other tests are safe.
+
 ### TC-LOG-022 - User logs out and sees the login page
 - Priority: P0   Level: UI   Category: Happy path   Tag: @critical
-- Rule: R-21 (assumed, Q-7)
-- Status: Blocked (Q-7)
-- Existing test: missing
-- Preconditions: logged in through its own login in a fresh context (never the shared saved session).
-- Test data: `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`
+- Rule: R-21, R-23, INV-1 (seen: #24, #25)
+- Status: Ready
+- Existing test: covered: `tests/e2e/login/login-session.spec.ts` "User logs out and sees the login page"
+- Preconditions: logged in through its own login (see "Logout"); on `/web/index.php/dashboard/index`.
+- Test data: `TEST_USER_EMAIL` (the username) and `TEST_USER_PASSWORD` from `.env`
 
 | # | Action | Expected result |
 |---|---|---|
-| 1 | Open the user menu, click Logout | Depends on Q-7 (expected: URL `/web/index.php/auth/login`) |
-| 2 | Open `/web/index.php/dashboard/index` | Depends on Q-7 (expected: URL `/web/index.php/auth/login`) |
+| 1 | Click the user menu (top right) | Logout item `.oxd-userdropdown-link[href="/web/index.php/auth/logout"]` visible |
+| 2 | Click Logout | URL `/web/index.php/auth/login` |
+| 3 | Look at the page title | `.orangehrm-login-title`: "Login" |
+| 4 | Look at Username | Value is empty |
+| 5 | Look at Password | Value is empty |
+| 6 | Look above the form | No alert (`.oxd-alert--error`) |
+| 7 | Open `/web/index.php/dashboard/index` | URL `/web/index.php/auth/login` |
+| 8 | Look at the page | Login form `form input[name="username"]` visible |
+| 9 | Look for the top bar | No `.oxd-topbar-header` |
 
-- Notes: Logout `.oxd-userdropdown-link[href="/web/index.php/auth/logout"]`.
+- Notes: user menu `.oxd-userdropdown-tab` (`AppHeader.userMenu`), Logout
+  `.oxd-userdropdown-link[href="/web/index.php/auth/logout"]`. Steps 7-9 prove the session really ended (the server
+  answered 401 "Session expired" in the exploration); no request check needed, the redirect shows it.
 
-### TC-LOG-023 - Logged-out user cannot go back to the dashboard with the Back button
+### TC-LOG-023 - Logged-out user cannot go back to the logged-in pages with the Back button
 - Priority: P0   Level: UI   Category: State   Tag: @critical
-- Rule: R-21 (assumed, Q-7)
-- Status: Blocked (Q-7)
-- Existing test: missing
-- Preconditions: as TC-LOG-022, after Logout.
+- Rule: R-24, R-23, INV-1 (seen: #28, #29; reload: #25)
+- Status: Ready
+- Existing test: covered: `tests/e2e/login/login-session.spec.ts` "Logged-out user cannot go back to the logged-in pages with the Back button"
+- Preconditions: logged in through its own login (see "Logout"), then logged out with the user menu (TC-LOG-022
+  steps 1-2); on `/web/index.php/auth/login`.
 - Test data: as TC-LOG-022
 
 | # | Action | Expected result |
 |---|---|---|
-| 1 | Press the browser Back button | Depends on Q-7 (expected: no `.oxd-topbar-header`, login page) |
+| 1 | Press the browser Back button | URL ends on `/web/index.php/auth/login` |
+| 2 | Look at the page | Login form `form input[name="username"]` visible |
+| 3 | Look for the top bar | No `.oxd-topbar-header` |
+| 4 | Reload the page | URL ends on `/web/index.php/auth/login`; login form `form input[name="username"]` visible |
+
+- Notes: Chromium and Firefox first show the logged-in page kept by the browser for a moment (Q-12), then go to the
+  login page; WebKit goes there at once. So the test waits for the final state (`toHaveURL`, then the field, then
+  `toHaveCount(0)` on the top bar, all with `TIMEOUT.page`) and never checks right after Back. Which page Back opens
+  first differs per browser: do not assert on it. Step 4 asks the server, not the browser's kept page: without it the
+  test passed in Firefox even with no logout (review `login-2026-12-17-5.md`, finding 1).
 
 ### TC-LOG-024 - User returns to the page they first opened after logging in
 - Priority: P1   Level: UI   Category: State   Tag: @critical
-- Rule: R-22 (assumed, Q-5)
-- Status: Blocked (Q-5)
-- Existing test: missing
+- Rule: R-22 (seen: #30)
+- Status: Ready
+- Existing test: covered: `tests/e2e/login/login-session.spec.ts` "User returns to the page they first opened after logging in"
 - Preconditions: logged out (fresh context).
 - Test data: `/web/index.php/pim/viewEmployeeList`; `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`
 
 | # | Action | Expected result |
 |---|---|---|
 | 1 | Open `/web/index.php/pim/viewEmployeeList` | URL `/web/index.php/auth/login` |
-| 2 | Log in | Depends on Q-5 (the PIM page or the dashboard) |
+| 2 | Type the username and password, click LOGIN | URL `/web/index.php/pim/viewEmployeeList` |
+| 3 | Look at the page title | `.oxd-topbar-header-breadcrumb-module`: "PIM" |
+
+- Notes: seen once, with this page and a login typed by Darina in a Chromium-based browser; the test runs it in all
+  three browsers. Only one page is checked (a page with URL parameters was not explored).
 
 ### Accessibility, links, layout
 
@@ -541,5 +579,6 @@ None: `tests/e2e/auth.setup.ts` is the only test (TC-LOG-014, partly).
 2. TC-LOG-001, 002, 003, 007, 009, 015, 017 (P1 login form and redirects).
 3. TC-LOG-018, 019 (P1 Reset Password page, no request sent).
 4. TC-LOG-004, 005, 006, 010, 011, 020, 028, 029 (P2).
-5. After answers: TC-LOG-022, 023 (Q-7, needs a logout exploration with an own login first), 024 (Q-5), 012, 025,
-   026, 027; TC-LOG-013 and 021 stay manual until an own test user exists.
+5. TC-LOG-022, 023 (P0 logout), 024 (P1 return after login): done (`login-session.spec.ts`, own login each).
+6. After answers: TC-LOG-012 (Q-2), 025 (Q-3), 026 (Q-4), 027 (Q-6); TC-LOG-013 and 021 stay manual until an own
+   test user exists.

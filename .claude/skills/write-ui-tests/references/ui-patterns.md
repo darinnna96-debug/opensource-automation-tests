@@ -49,7 +49,13 @@ listedItem(name: string): Locator {
 |---|---|
 | `loginPage` | the login page object |
 | `resetPasswordPage` | the Reset Password page object (`open()` waits for its form) |
-| `appHeader` | the top bar after login (`topBar`, `pageTitle`, `userMenu`); `toHaveCount(0)` on `topBar` = logged out |
+| `appHeader` | the top bar after login (`topBar`, `pageTitle`, `userMenu`, `logoutItem`, `logout()`); `toHaveCount(0)` on `topBar` = logged out. `logout()` only after the test's own login in a `LOGGED_OUT` context (`login/login-session.spec.ts`), never with the saved session |
+
+| `appToast` | the success toast (`successTitle`, `successMessage`); check right after the action, it closes by itself |
+| `confirmDialog` | the "Are you Sure?" dialog (`title`, `text`, `cancelButton`, `confirmButton`) |
+| `addEmployeePage`, `employeeListPage`, `employeeProfilePage` | PIM pages (`addEmployee(first, last, id)`, `showLoginDetails()`, `messageUnder(input)` for a field's own message, `searchByName()`, `searchByEmployeeId()`, `employeeRow(firstName)`, `idCell/nameCell/lastNameCell(row)`, `deleteButton(row)`, profile `saveButton`, `notFoundMessage`) |
+| `employeeFirstName` | a unique `QA-` first name for an employee the test adds; every employee with it is deleted after the test through the API (`deleteQaEmployees()` in `helpers/pim-api.ts`, which throws if one is left) |
+| `ownEmployee` | a new PIM employee (`firstName` = `employeeFirstName`, `lastName` "QA-Employee", own `employeeId`, `empNumber`), added through Add Employee with its own fixture timeout; a refused Save fails with the field messages |
 
 Add a row for every new fixture. A fixture prepares before the test and cleans up after it, even on failure:
 
@@ -62,6 +68,10 @@ savedItem: async ({ page }, use) => {
 ```
 
 - Names: `uniqueName()` (`QA-` + a unique part). Only `QA-` data may ever be deleted by clean-up.
+- Clean-up of created data goes in a fixture's teardown (after `await use()`), not in a `finally` inside the test:
+  a `finally` shares the test's time and is cut off when the test times out; a teardown gets its own time.
+- Unique fields the app pre-fills with "the next free value" (OrangeHRM Employee Id) clash between parallel tests:
+  set your own unique value (`uniqueEmployeeId()`).
 - Shared account state: take a lock with `acquireAccountLock('<name>')` and release it in `finally` (or in a
   fixture for the whole test); record the lock name in `.claude/qa-project-context.md`.
 - New fixture only when several specs need the same setup; otherwise set up in the test.

@@ -5,6 +5,7 @@ import { BasePage } from './base-page';
 
 // OrangeHRM login form (attributes seen on the live page; no data-testid in the app, no visible text used).
 export class LoginPage extends BasePage {
+  readonly title: Locator;
   readonly usernameInput: Locator;
   readonly passwordInput: Locator;
   readonly submitButton: Locator;
@@ -16,6 +17,8 @@ export class LoginPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    // The "Login" heading above the form.
+    this.title = page.locator('.orangehrm-login-title');
     this.usernameInput = page.locator('form input[name="username"]');
     this.passwordInput = page.locator('form input[name="password"]');
     this.submitButton = page.locator('form button[type="submit"]');

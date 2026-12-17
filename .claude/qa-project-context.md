@@ -4,8 +4,12 @@
 
 - App under test: OrangeHRM OS 5.9.1 public demo (see "Project"). Login page checked live (fields, classes);
   not logged in yet. To do by Darina: `.env` and the GitHub variables/secrets (README "CI").
-- Login explored (`explorations/login.md`): logged out, wrong login, logged-in landing and user menu. Not explored:
-  logout, session expiry, redirect back after login. Saved session works; `auth.setup.ts` waits for the dashboard.
+- Login explored (`explorations/login.md`): logged out, wrong login, logged-in landing and user menu, logout and
+  Back after logout, return to the first page after login (Q-5, Q-7 answered; new Q-12). Not explored: session
+  expiry. Saved session works; `auth.setup.ts` waits for the dashboard. TC-LOG-022, 023, 024 automated
+  (`tests/e2e/login/login-session.spec.ts`, own login each; 82/82 with the whole suite on 3 browsers): 23 of 29
+  covered, all P0 and Ready P1 automated, 6 still Blocked. Reviewed (`reviews/login-2026-12-17-5.md`): both
+  findings fixed (TC-LOG-023 reloads after Back, step 4 in the case; `TIMEOUT.slowTest`), 3 passed per browser.
   Open questions Q-1..Q-6 in the exploration document. Area codes for the 12 modules are in the test-case template.
   Login test cases approved (`test-cases/login.md`, TC-LOG-001..029, 9 Blocked). P0 automated: TC-LOG-008, 014, 016
   in `tests/e2e/login/`, reviewed and all 5 findings fixed (`reviews/login-2026-12-17.md`). P1 automated too:
@@ -15,12 +19,92 @@
   `TIMEOUT.test`). P2 automated too: TC-LOG-004, 005, 006, 010, 011, 020, 028, 029 (new `login-page.spec.ts`
   `@standard`); 20 of 29 cases covered, the other 9 Blocked. P2 reviewed: Approve, both Low findings fixed
   (`reviews/login-2026-12-17-4.md`). Test summary on the CI run page (`scripts/run-summary.mjs`,
-  `npm run report:summary`); not yet seen in GitHub. `/test-report` skill added (step 6); first report
-  `test-report/reports/2026-12-17.md` (baseline: 72/72 on 3 browsers, all Ready P0/P1 automated, 9 Blocked);
-  skill reviewed, all 10 findings fixed. Next:
-  the next feature (or answers to Q-2..Q-11 for the Blocked cases).
+  `npm run report:summary`). CI green after the push of `d2554e6`: Main gate 25/25, Nightly 73/73, Known bugs ok
+  (the summary table itself is shown only to signed-in users; not checked by Claude). `/test-report` skill added
+  (step 6), reviewed twice (10 + 9 findings fixed), report layout: 1. the run's data, 2. analysis, 3. cases and
+  bugs. Newest report: `test-report/reports/2026-12-17-3.md` (CI Main gate #2: passed, 24/24 on Chromium in 25 s,
+  nothing to act on; every Ready case automated, 9 Blocked).
+- PIM explored (`explorations/pim.md`): Employee List (filters, sort, pages), Add Employee rules and messages, one
+  `QA-` employee created, edited and deleted (clean). BUG-01 (stale count after a too-long Id search) and BUG-02
+  (500 on `/empNumber/abc`) added to `bug-reports.md` (Low, waiting for confirmation); Q-1..Q-3 in the exploration
+  document. PIM test cases designed (`test-cases/pim.md`, TC-PIM-001..028: P0 3, P1 13, P2 12, all UI; 3 Blocked
+  by Q-1, Q-4, Q-5), approved. P0 automated: TC-PIM-001 (`pim/pim-add-employee.spec.ts`), 006
+  (`pim/pim-employee-list.spec.ts`, `ownEmployee` fixture), 020 (3 PIM pages in `login/login-access.spec.ts`);
+  pass on 3 browsers. Reviewed (`reviews/pim-2026-12-17.md`), all 5 findings fixed. P1 automated (13 cases:
+  `pim-employee-list`, new `pim-employee-profile` and `pim-add-employee-validation` specs); PIM 16/28 cases, 15
+  tests pass on 3 browsers, no `QA-` employee left. P1 reviewed (`reviews/pim-2026-12-17-2.md`), all 4 findings
+  fixed. Not committed. Next: commit, then the P2 cases (TC-PIM-004, 009, 013, 018, 021, 024, 026, 027, 028).
 
 ## Status log (newest first)
+
+- 2026-12-17: PIM P1 review fixes (all 4): `ownEmployee` waits only for the profile URL (`commit`) or a field
+  message; TC-PIM-014 checks the Status radio is visible; TC-PIM-003 step 4 (Id without its last digit -> "No
+  Records Found", exact match); exploration and TC-PIM-028 notes without `force`. 3 browsers 16/16; clean.
+- 2026-12-17: `/review-tests pim` P1 (13 cases): Approve after fixes (1 Medium, 3 Low). 14 of 14 broken
+  expectations failed, including every "no message" check. WebKit: TC-PIM-003 failed in the `ownEmployee` setup
+  (saved, but the profile still loading after 30 s; the teardown deleted it). No `QA-` employee left.
+- 2026-12-17: `/write-ui-tests pim` P1: TC-PIM-002, 003, 007 (list), 005 (profile), 008, 010, 011, 012, 014, 015,
+  016, 017, 019 (Add Employee checks, nothing saved except 012's own employee). Darina approved: "no message"
+  checks come after a refused value (010, 011, 017 on one form); 019 types equal passwords first. Create Login
+  Details turns on by clicking `.oxd-switch-input` (no `force`); a field's message is the nearest
+  `.oxd-input-group`'s (the name fields share an outer group). Chromium, Firefox, WebKit 16/16 each.
+- 2026-12-17: PIM review fixes (all 5): `employeeFirstName` fixture deletes in its teardown (proved: a test that
+  timed out after saving left nothing), `deleteQaEmployees` checks its search and that the employee is gone,
+  `ownEmployee` own timeout and shows the field message when Save is refused, TC-PIM-001 `slowTest`, case step 2
+  merged. 3 browsers pass; one WebKit run missed the delete toast on a slow delete answer (not repeated in 2 runs).
+- 2026-12-17: `/review-tests pim` P0: Change needed (1 High, 2 Medium, 2 Low). On the slow demo TC-PIM-001's
+  `finally` clean-up ran out of test time twice: employees `QA-mxrqjt9k0ltlc` and `QA-mxrqrdqibs89r` were left and
+  deleted by hand through the API; none left now. Every check failed on a broken expectation (4/4). Later the demo
+  was overloaded (login page timeouts for old tests too).
+- 2026-12-17: `/write-ui-tests pim` P0: TC-PIM-001, 006, 020. New `AddEmployeePage`, `EmployeeListPage`,
+  `EmployeeProfilePage`, `ConfirmDialog`, `AppToast`, `ownEmployee` fixture, `pim-texts.ts`, `pim-api.ts`
+  (`deleteQaEmployees`). First run: two parallel creations got the same pre-filled Employee Id "0780" ("Employee Id
+  already exists"); tests now type their own 10-digit Id (`uniqueEmployeeId()`). Chromium, Firefox, WebKit 13/13
+  each (PIM + access spec); API search finds no `QA-` employee afterwards.
+- 2026-12-17: `/design-test-cases pim`: 30 rules, 3 invariants, 9 risks, Q-1..Q-8; 28 cases (add, find, edit,
+  delete, Add Employee and login-details validation, logged-out access, paging, hints). TC-PIM-020 partly covered by
+  TC-LOG-016 (Employee List only). Common "own employee" precondition (created and deleted per test).
+- 2026-12-17: BUG-01 and BUG-02 (PIM, Low) added to `bug-reports.md` after a retest in Chromium and Firefox (both
+  always). The demo had 384 employees by then (198 in the morning).
+- 2026-12-17: `/explore-feature pim` (4 charters, 1280x720): list search is exact for Id, partial for name; sort
+  and page reset on reload; Add limits 30 (names), 10 (Id, unique), username 5-40 unique, password 7-64 with a
+  number; toasts "Successfully Updated", "Successfully Deleted", "Invalid Parameter", "No Records Found". One
+  `QA-Pim-699719` employee created, edited, deleted with Darina's OK; API search finds no `QA-` employee afterwards.
+- 2026-12-17: review 5 findings fixed: TC-LOG-023 reloads after Back (without a logout it now fails in all 3
+  browsers; before, Firefox passed), the session describe uses `TIMEOUT.slowTest`. Spec: 3 passed on each browser.
+- 2026-12-17: TC-LOG-022, 023, 024 automated in the new `tests/e2e/login/login-session.spec.ts` (`@critical`,
+  `LOGGED_OUT` + own form login per test): logout to the empty login page and the session ended, Back after logout
+  ends on the login page (waits for the final state, Q-12), return to PIM Employee List after a login. New
+  `AppHeader.logoutItem` / `logout()`, `LoginPage.title`, `APP_PATHS.logout`, texts "Login" and "PIM". Whole
+  suite 82/82 on Chromium, Firefox, WebKit (the saved-session tests unaffected by the logouts).
+
+- 2026-12-17: login exploration updated (charters 5, 6): logout and Back after logout in 3 browsers with throwaway
+  sessions (each from its own run of the login setup), return after login with Darina's login in the browser pane.
+  Q-7 and Q-5 answered (seen); new Q-12 (Back briefly shows the logged-in page). Then `/design-test-cases login`:
+  TC-LOG-022, 023 (P0 logout), 024 (P1 return after login) written in full and Ready (rules R-21..R-24), waiting
+  for Darina's review; summary and matrix corrected (20 covered, not 12). P0 is now 3 of 5 automated.
+
+- 2026-12-17: `/test-report` second review, all 9 findings fixed: `run-summary.mjs` prints the run's result ("Run
+  result: failed - flaky tests count as failures" in Nightly), the commit and the run's page of CI results; a flaky
+  test in a `--fail-on-flaky-tests` run is Act; trend metrics compare with the report a week older (no Watch from
+  several reports a day); one report per run (checked by run link / start time); `ci` alone takes the newest
+  finished run; `gh` without `-R`; only PR gate, Main gate and Nightly can be reported. New report layout at
+  Darina's request: 1. the run (data only), 2. analysis (failures explained, metrics, what the data shows,
+  actions), 3. test cases and bugs. Reports -2 and -3 rewritten in it (statuses per the new trend rule).
+
+- 2026-12-17: third test report `test-report/reports/2026-12-17-3.md` on CI Main gate #2 (first Main gate report):
+  24/24 on Chromium in 25 s, no flaky, no metric to act on; cases flat for 3 reports (Watch). Downloaded with the
+  updated `/test-report` step (`gh` in the Terminal panel).
+
+- 2026-12-17: second test report `test-report/reports/2026-12-17-2.md` on CI Nightly #2 (first CI report): 72/72 on
+  3 browsers with retries, no flaky, no metric to act on; cases flat since the baseline (Watch). Results downloaded
+  with `gh` (installed and signed in by Darina) from the app's Terminal panel: Claude's own shell cannot see the
+  `gh` login (stored in the Windows credential store). `/test-report` step 1 now says so (run `gh` in the Terminal
+  panel, full path if `gh` is not found, `-R` with the repo).
+
+- 2026-12-17: GitHub variables and secrets added by Darina. Nightly #1 (old commit `f6f1d07`) failed: the starter
+  login locator `input[type="email"]` does not exist in OrangeHRM. After the push of `d2554e6`: Main gate #2
+  25/25 (setup logged in, so the secrets work), Known bugs #2 ok, Nightly #2 73/73 on 3 browsers, no flaky.
 
 - 2026-12-17: `scripts/wait-for-app.ts` loads `.env` itself when the file is there (a variable already set wins, as
   in CI), so plain `node scripts/wait-for-app.ts` works locally. GitHub still needs the variables `FE_BASE_URL`,
@@ -110,8 +194,9 @@
   the same time. Tests must not depend on data they did not create (find their own `QA-...` items by name), and
   must not change or delete anyone else's records. How often the demo data is reset: unknown (not confirmed).
   Seen 2026-12-17: someone had renamed the Admin user's display name ("Rusnhi mane"): never assert on it.
-- Logging out may end the server session behind the saved session (not checked yet): a logout test should log in
-  on its own, not use the shared `user.json`.
+- Logout ends the session it is done in (API 401 afterwards) and no other session of the user (checked
+  2026-12-17): a logout test must log in on its own (fresh context, like `auth.setup.ts`), never with `user.json`.
+  After logout, Back shows the logged-in page for a moment in Chromium and Firefox (Q-12): wait for the login page.
 - Shared state that tests change (profile, settings ...) and the lock name each one uses (`src/utils/account-lock.ts`):
   <none yet>. The lock only protects against our own parallel tests, not against other demo users.
 
@@ -121,6 +206,8 @@
   the test (fixture or `finally`).
 - Clean-up check (how to confirm the accounts are clean after a run): <none yet - check by hand in the app; add a
   script `npm run check:data` when the app allows it, and enable its step in `.github/workflows/nightly.yml`>.
+  PIM, used in exploration: `GET /web/index.php/api/v2/pim/employees?nameOrId=QA-&includeEmployees=currentAndPast`
+  with the saved session must return `meta.total` 0 for our own `QA-` prefixes (other demo users may use `QA` too).
 
 ## CI and tags
 
@@ -157,7 +244,16 @@ expected text. Do not change the language back ourselves (it is someone else's c
   `.oxd-userdropdown-tab` -> `.oxd-dropdown-menu` with `.oxd-userdropdown-link[href=...]` (Logout
   `/web/index.php/auth/logout`). Main menu items: `.oxd-main-menu .oxd-main-menu-item[href="..."]`.
 - Saved session: one session cookie `orangehrm`; the same `user.json` works in several browsers at once.
-- <more app-specific notes after exploring: dialogs, toasts, tables, ids that change on every render>
+- Toasts: `.oxd-toast` (`--success`, `--error`, `--info`), title `.oxd-text--toast-title`, text
+  `.oxd-text--toast-message`; they close by themselves. Confirm dialog: `.oxd-dialog-sheet`, cancel
+  `button.oxd-button--ghost`, confirm `button.oxd-button--label-danger`.
+- Tables: rows `.oxd-table-body .oxd-table-card`, cells `.oxd-table-cell`, row actions
+  `.oxd-table-cell-actions button` (pencil, trash), count `.orangehrm-horizontal-padding .oxd-text--span`,
+  pagination `nav[aria-label="Pagination Navigation"]`. Below ~1000 px width tables become cards and filters hide:
+  tests run at 1280x720. Filter inputs have no `name` (by position in `.oxd-table-filter .oxd-grid-item`).
+- Top-bar tabs of a module have `href="#"` (by position); profile tabs are real links
+  (`.orangehrm-tabs-item[href=...]`). Field messages appear ~1 s after Save: assert with waiting `expect`.
+- PIM data is shared and grows (198 -> 210 employees in 15 min): never assert totals or other people's rows.
 
 ## Bugs (tests assert the correct behaviour and fail until fixed)
 

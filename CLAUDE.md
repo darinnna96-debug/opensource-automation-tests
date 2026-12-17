@@ -26,8 +26,9 @@ Workflow for a feature (skills in `.claude/skills/`):
 5. `/report-bug` - turns real app failures of the last run into `bug-reports.md` entries (after ruling out
    environment outages and test problems); `/report-bug answers` applies the dev team's comments (`@known-bug`,
    by design, fixed).
-6. `/test-report [ci <run-id>]` - turns the last run into a dated report for the team (results, each failure
-   explained, flaky tests, test cases automated, bugs, metrics with targets and the change since the last report),
+6. `/test-report [ci [<run-id>]]` - turns the last run (or the newest / a given CI run) into a dated report for the
+   team: 1. the run's data (result, tests per browser, failed, flaky, slowest), 2. analysis (each failure explained,
+   metrics with targets and the change since the last report, actions), 3. test cases and bugs;
    `test-report/reports/<date>.md`.
 
 ## Rules for tests

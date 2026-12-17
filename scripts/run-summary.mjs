@@ -30,6 +30,10 @@ let runTime = 0;
 let maxRetries = 0;
 let partial = false;
 let linux = false;
+let failOnFlaky = false;
+const commits = new Set();
+const runLinks = new Set();
+const htmlReports = new Set();
 
 // What was run: `playwright test <args>`. Named files, --grep, --only-changed, --last-failed or --shard mean only
 // part of the suite ran (--grep-invert does not: it only leaves out e.g. the known bugs).
@@ -71,6 +75,15 @@ for (const file of reportFiles) {
     if (project.name !== SETUP_PROJECT) maxRetries = Math.max(maxRetries, project.retries ?? 0);
   runErrors.push(...(report.errors ?? []).map((error) => error.message));
   runTime += report.stats?.duration ?? 0;
+  // --fail-on-flaky-tests (Nightly): a test that passed only on a retry fails the whole run.
+  if (report.config?.failOnFlakyTests) failOnFlaky = true;
+  // In CI Playwright records the commit and the run's page (only the hash and branch are shown, nothing personal).
+  const git = report.config?.metadata?.gitCommit;
+  if (git?.shortHash) commits.add(git.branch ? `${git.shortHash} (${git.branch})` : git.shortHash);
+  if (report.config?.metadata?.ci?.buildHref) runLinks.add(report.config.metadata.ci.buildHref);
+  // Downloaded CI results: the HTML report sits next to run-results/.
+  const html = path.resolve(path.dirname(file), '..', 'playwright-report');
+  if (html !== path.resolve('playwright-report') && existsSync(html)) htmlReports.add(html);
 }
 
 const stripColors = (text) => text.replace(/\u001b\[[0-9;]*m/g, '');
@@ -117,6 +130,19 @@ if (tests.length === 0 && runErrors.length === 0) {
     lines.push(`### Test results: ${headline.join(', ')}`, '');
   }
 
+  // The result GitHub (or the terminal) shows for the run, and why it failed.
+  const reasons = [];
+  if (setupFailed) reasons.push('the login setup failed');
+  else if (ran.length === 0) reasons.push('no tests ran');
+  if (failed.length) reasons.push(`${failed.length} test${failed.length > 1 ? 's' : ''} failed`);
+  if (runErrors.length) reasons.push('an error outside the tests');
+  if (failOnFlaky && flaky.length)
+    reasons.push('flaky tests count as failures in this run (`--fail-on-flaky-tests`)');
+  lines.push(
+    reasons.length ? `**Run result: failed** - ${reasons.join(', ')}` : '**Run result: passed**',
+    '',
+  );
+
   for (const step of setup.filter((test) => test.status === 'unexpected'))
     lines.push(
       `**The login setup failed**, so the tests that need it did not run: ${firstLine(step.error)}`,
@@ -127,7 +153,9 @@ if (tests.length === 0 && runErrors.length === 0) {
   if (commands.length) {
     const scope = partial ? ' - partial run (named files or a filter)' : '';
     const commandList = commands.map((command) => `\`${command}\``).join(', ');
-    lines.push(`Run: ${commandList} on ${linux ? 'Linux (Docker or CI)' : 'Windows'}${scope}`, '');
+    const where = runLinks.size ? 'Linux (CI)' : linux ? 'Linux (Docker or CI)' : 'Windows';
+    const commit = commits.size ? `, commit ${[...commits].join(', ')}` : '';
+    lines.push(`Run: ${commandList} on ${where}${commit}${scope}`, '');
   }
 
   if (projects.length) {
@@ -249,11 +277,16 @@ const runUrl = process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
   : undefined;
 const reportUrl = process.env.REPORT_URL || runUrl;
-lines.push(
-  reportUrl
-    ? `Full report (screenshots, traces): [HTML report download](${reportUrl})`
-    : 'Full report (screenshots, traces): `npm run report`',
-);
+if (reportUrl)
+  lines.push(`Full report (screenshots, traces): [HTML report download](${reportUrl})`);
+else if (runLinks.size || htmlReports.size) {
+  // Downloaded CI results: the run's page, and the downloaded HTML report.
+  const parts = [
+    ...[...runLinks].map((link) => `[the run's page](${link}) (artifact "playwright-report")`),
+    ...[...htmlReports].map((folder) => `\`npx playwright show-report "${folder}"\``),
+  ];
+  lines.push(`Full report (screenshots, traces): ${parts.join(', or ')}`);
+} else lines.push('Full report (screenshots, traces): `npm run report`');
 
 const summary = lines.join('\n');
 console.log(summary);
