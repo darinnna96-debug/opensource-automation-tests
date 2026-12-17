@@ -1,0 +1,8 @@
+- [Locators: CSS/XPath, no text](feedback_locators_no_text.md) — never locate by visible text/name (language changes); data-testid, attributes, component classes, position
+- [Status section in qa-project-context](project_status_section.md) — update "Current status" in .claude/qa-project-context.md after every finished task; read it after compaction
+- [Bug reports file](feedback_bug_reports_file.md) — add every new bug/open question to bug-reports.md in the repo root (when Darina asks)
+- [Test titles in user language](feedback_test_titles_user_language.md) — "User can/cannot/sees ...", no "should", no HTTP verbs; IDs in comments
+- [UI tests assert in the UI](feedback_ui_tests_ui_assertions.md) — UI checks first; request check only when the UI cannot show it, with a comment
+- [No branches, commits or pushes](feedback_no_branches_or_commits.md) — never create branches, commit or push, not even after a "yes" to a plan; only Darina commits and pushes
+- [Handoff note](project_handoff_note.md) — .claude/HANDOFF.md: read first in a new session; update it only when Darina migrates to another PC
+- [Teaching style for Darina](feedback_teaching_style.md) — one short step at a time, hints not finished code, Bulgarian on request

@@ -1,0 +1,17 @@
+# The image only needs package.json and package-lock.json; the code is mounted at run time.
+# Credentials must never end up in an image.
+.env
+.env.*
+!.env.example
+
+node_modules
+.git
+.github
+.claude
+.playwright-mcp
+
+playwright/.auth
+playwright/.cache
+playwright-report
+test-results
+blob-report

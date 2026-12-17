@@ -1,0 +1,95 @@
+# UI Automation Tests
+
+Playwright + TypeScript UI (E2E) test suite, with a Claude Code QA workflow (explore -> design test cases ->
+write tests -> review -> report bugs). The app under test is described in `.claude/qa-project-context.md`.
+
+## Stack
+
+- [Playwright Test](https://playwright.dev) 1.63 (Chromium, Firefox, WebKit), TypeScript, ESLint, Prettier
+- Page Object Model, fixtures for setup and clean-up
+- GitHub Actions (risk-based PR gate, main gate, nightly, known bugs) and Docker (same image as CI)
+
+## Structure
+
+```
+.claude/                 Claude Code: skills, QA documents, project context, handoff note, memory copy
+  skills/                explore-feature, design-test-cases, write-ui-tests, review-tests, report-bug
+  qa-project-context.md  project facts, accounts, status log, known bugs, "confirmed by design"
+  HANDOFF.md             where the work stands, next steps
+.github/workflows/       pr-gate, main, nightly, known-bugs
+docs/GETTING-STARTED.md  a short guide for a new team member
+scripts/                 wait-for-app (health check), select-tests (PR risk), known-bugs summary, image check
+src/
+  config/                env.ts (reads .env), timeouts.ts (named waits)
+  ui/pages/              page objects (BasePage, LoginPage); components/ for dialogs and parts
+  ui/fixtures/           ui-fixtures.ts: `import { test, expect } from '@ui/fixtures/ui-fixtures'`
+  ui/helpers/            texts, test data (uniqueName with the QA- prefix), network waits, mocks
+  utils/                 account-lock.ts (one test at a time changes shared account state)
+tests/e2e/               auth.setup.ts (logs in once) and one folder per area: <area>/<area>-<flow>.spec.ts
+bug-reports.md           every bug and open question for the dev team
+```
+
+## Setup
+
+```bash
+npm install
+npx playwright install --with-deps
+cp .env.example .env      # then fill in FE_BASE_URL, LOGIN_PATH and the test account
+npx playwright test --project=setup   # logs in once, saves playwright/.auth/user.json
+```
+
+Never commit `.env`. The saved session in `playwright/.auth/` is ignored too.
+
+## QA workflow with Claude Code
+
+| Step | Command | Output |
+|---|---|---|
+| 1. Explore a feature in the test app | `/explore-feature <feature>` | `.claude/skills/explore-feature/explorations/<feature>.md` |
+| 2. Design test cases (reviewed and approved before tests) | `/design-test-cases <feature>` | `.claude/skills/design-test-cases/test-cases/<feature>.md` |
+| 3. Write the approved UI cases | `/write-ui-tests <feature> <TC ids>` | `tests/e2e/<area>/...spec.ts` |
+| 4. Review them (proves each check can fail) | `/review-tests <feature> <TC ids>` | `.claude/skills/review-tests/reviews/<feature>-<date>.md` |
+| 5. Report real app failures | `/report-bug` (`/report-bug answers` for dev replies) | `bug-reports.md` |
+
+Put the product specification (if there is one) in `.claude/skills/explore-feature/references/`.
+
+## Running tests
+
+```bash
+npm test                      # setup + all three browsers
+npm run test:e2e:chromium     # Chromium only
+npm run test:headed           # Chromium, visible browser
+npm run test:ui               # Playwright UI mode
+npm run test:critical         # @critical only (Chromium)
+npm run test:known-bugs       # @known-bug only (they fail until the bug is fixed)
+npm run report                # open the last HTML report
+npm run typecheck && npm run lint
+```
+
+## Running tests in Docker
+
+The same image as CI (`mcr.microsoft.com/playwright:v1.63.0-noble`):
+
+```bash
+npm run docker:build
+npm run docker:test -- --project=e2e-chromium
+npm run docker:ui             # UI mode at http://localhost:8080
+```
+
+Keep the image version equal to `@playwright/test` (`npm run check:playwright-image` checks it).
+
+## Risk-based quality gates (CI)
+
+| Workflow | When | What runs |
+|---|---|---|
+| PR gate | pull request to main | static checks; then by risk (`scripts/select-tests.mjs`): docs only = nothing, test/page change = `@critical` + affected tests, config/fixtures/dependencies = whole suite (Chromium) |
+| Main gate | push to main | whole suite, Chromium, without `@known-bug` |
+| Nightly | by hand (schedule off) | all browsers, flaky counts as failure |
+| Known bugs | push to main, by hand | only `@known-bug`, not blocking; lists the ones that pass now |
+
+GitHub settings: repository variables `FE_BASE_URL`, `LOGIN_PATH`; secrets `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`.
+
+## Tags
+
+- Every top-level `test.describe`: `@critical`, `@standard` or `@slow`.
+- `@known-bug`: the test checks the correct behaviour of a bug the dev team confirmed; it fails until the fix.
+  Remove the tag when it passes.

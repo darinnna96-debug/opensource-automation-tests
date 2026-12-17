@@ -1,0 +1,109 @@
+name: PR gate
+
+# Blocks a merge into main when the change breaks something. The strictness follows the risk of the
+# change (see scripts/select-tests.mjs): docs only = no tests, test or page-object change = @critical +
+# affected tests, config / fixtures / dependency change = the whole suite (Chromium).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: PR gate / static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:playwright-image
+
+  tests:
+    name: PR gate / tests
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The official Playwright image: browsers and Node 24 are already inside, the same image as the local
+    # Docker setup. Keep its version equal to @playwright/test (scripts/check-playwright-image.mjs checks it).
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    # The tests share real accounts on the test environment, so every workflow that runs them waits for the
+    # previous one instead of running at the same time.
+    concurrency:
+      group: ui-tests
+      cancel-in-progress: false
+    env:
+      TEST_ENV: dev
+      FE_BASE_URL: ${{ vars.FE_BASE_URL }}
+      LOGIN_PATH: ${{ vars.LOGIN_PATH }}
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the risk check compares this branch with main
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      # Shows on the run summary page which environment the tests ran in (the Playwright Docker image).
+      - name: Test environment
+        run: |
+          {
+            echo "### Test environment"
+            echo "- Docker container: $( [ -f /.dockerenv ] && echo yes || echo no )"
+            echo "- OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+            echo "- Node: $(node --version)"
+            echo "- Playwright: $(npx playwright --version | sed "s/Version //")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Decide how strict to be
+        id: risk
+        run: node scripts/select-tests.mjs origin/main
+
+      # Only when tests will run: a docs-only PR must not fail because the app is down.
+      - name: The app is up
+        id: health
+        if: steps.risk.outputs.ui != 'none'
+        run: node scripts/wait-for-app.ts
+
+      # High risk: everything, except the known bugs.
+      - name: UI tests - full suite (Chromium)
+        if: steps.risk.outputs.ui == 'full'
+        run: npx playwright test --project=e2e-chromium --grep-invert "@known-bug" --pass-with-no-tests
+
+      # Medium risk: the critical tests always run...
+      - name: UI tests - critical (Chromium)
+        if: steps.risk.outputs.ui == 'targeted'
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/critical
+        run: npx playwright test --project=e2e-chromium --grep "@critical" --grep-invert "@known-bug" --pass-with-no-tests
+
+      # ...plus the other tests that are changed or import something that changed.
+      - name: UI tests - affected by the change (Chromium)
+        if: ${{ !cancelled() && steps.health.outcome == 'success' && steps.risk.outputs.ui == 'targeted' }}
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/affected
+        run: >
+          npx playwright test --project=e2e-chromium
+          --only-changed=${{ steps.risk.outputs.base }}
+          --grep-invert "@critical|@known-bug"
+          --pass-with-no-tests
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore

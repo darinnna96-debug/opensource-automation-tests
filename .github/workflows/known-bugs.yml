@@ -1,0 +1,47 @@
+name: Known bugs
+
+# Runs the tests tagged @known-bug: they check the CORRECT behaviour of bugs that are not fixed yet, so this
+# workflow is red while a bug exists. Do not make it a required check - it is meant to stay visible without
+# blocking merges. When a bug is fixed its test turns green; then remove the tag.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  known-bugs:
+    name: Known bugs (not blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    concurrency:
+      group: ui-tests
+      cancel-in-progress: false
+    env:
+      TEST_ENV: dev
+      FE_BASE_URL: ${{ vars.FE_BASE_URL }}
+      LOGIN_PATH: ${{ vars.LOGIN_PATH }}
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - name: The app is up
+        id: health
+        run: node scripts/wait-for-app.ts
+      - name: Run the known-bug tests (no retries, they fail the same way every time)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/known-bugs.json
+        run: npx playwright test --project=e2e-chromium --grep "@known-bug" --retries=0 --reporter=list,json --pass-with-no-tests
+      - name: Summary
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
+        run: node scripts/known-bugs-summary.mjs test-results/known-bugs.json

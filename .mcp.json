@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@0.0.79",
+        "--storage-state",
+        "playwright/.auth/user.json",
+        "--isolated",
+        "--snapshot-mode",
+        "none",
+        "--image-responses",
+        "omit",
+        "--output-dir",
+        ".claude/skills/explore-feature/explorations"
+      ]
+    }
+  }
+}

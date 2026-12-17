@@ -1,0 +1,64 @@
+name: Nightly
+
+# The widest run: all three browsers, flaky tests count as failures. It does not block anything; a red run is
+# the signal to look. GitHub emails the person who last changed this schedule when a scheduled run fails.
+on:
+  # Schedule off until the suite is stable; start it by hand from the Actions tab.
+  # To turn it on, remove the # from the two lines below.
+  # schedule:
+  #   - cron: '0 3 * * *' # 03:00 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full-suite:
+    name: Nightly / full suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The official Playwright image (all browsers and Node 24 inside); its version must equal @playwright/test.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    concurrency:
+      group: ui-tests
+      cancel-in-progress: false
+    env:
+      TEST_ENV: dev
+      FE_BASE_URL: ${{ vars.FE_BASE_URL }}
+      LOGIN_PATH: ${{ vars.LOGIN_PATH }}
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      # Shows on the run summary page which environment the tests ran in (the Playwright Docker image).
+      - name: Test environment
+        run: |
+          {
+            echo "### Test environment"
+            echo "- Docker container: $( [ -f /.dockerenv ] && echo yes || echo no )"
+            echo "- OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+            echo "- Node: $(node --version)"
+            echo "- Playwright: $(npx playwright --version | sed "s/Version //")"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: The app is up
+        run: node scripts/wait-for-app.ts
+      - name: All browsers, flaky tests count as failures
+        run: npx playwright test --grep-invert "@known-bug" --fail-on-flaky-tests --pass-with-no-tests
+      # When the app has a clean-up check (see .claude/qa-project-context.md "Test data"), run it here:
+      # - name: Test accounts are clean
+      #   if: ${{ !cancelled() }}
+      #   run: npm run check:data
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore

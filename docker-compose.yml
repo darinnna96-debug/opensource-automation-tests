@@ -1,0 +1,15 @@
+# Runs the tests in the same Playwright image as CI. Usage (see README): npm run docker:build, then
+# npm run docker:test -- <playwright arguments>, e.g. npm run docker:test -- --project=e2e-chromium
+services:
+  tests:
+    build: .
+    image: opensource-automation-tests
+    working_dir: /app
+    volumes:
+      - .:/app # the code from this folder: a changed test runs without a rebuild
+      - /app/node_modules # keeps the image's Linux node_modules (the Windows ones do not work inside)
+    env_file: .env # credentials at run time only
+    ipc: host # Chromium needs more shared memory than Docker gives by default
+    init: true # stops the browser processes cleanly
+    ports:
+      - '8080:8080' # used only by `npm run docker:ui` (Playwright UI mode in your browser)

@@ -1,0 +1,16 @@
+// Test data helpers. Everything a test creates is named with QA_PREFIX, so a leftover is easy to find and
+// only test data is ever deleted.
+export const QA_PREFIX = 'QA-';
+
+// A unique name for an item a test creates: "QA-" + time + random part.
+export function uniqueName(length = 16): string {
+  const unique = `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  return `${QA_PREFIX}${unique}`.slice(0, Math.max(length, QA_PREFIX.length + 6));
+}
+
+// XPath string literal that is safe for any text (quotes included), for locators anchored on test data.
+export function xpathString(text: string): string {
+  if (!text.includes("'")) return `'${text}'`;
+  if (!text.includes('"')) return `"${text}"`;
+  return `concat('${text.split("'").join(`', "'", '`)}')`;
+}

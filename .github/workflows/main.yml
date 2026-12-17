@@ -1,0 +1,58 @@
+name: Main gate
+
+# Runs after every merge into main: the UI tests in Chromium. Known bugs are excluded here and reported by
+# the "Known bugs" workflow instead.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Main gate / tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The official Playwright image (browsers and Node 24 inside); its version must equal @playwright/test.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    concurrency:
+      group: ui-tests
+      cancel-in-progress: false
+    env:
+      TEST_ENV: dev
+      FE_BASE_URL: ${{ vars.FE_BASE_URL }}
+      LOGIN_PATH: ${{ vars.LOGIN_PATH }}
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      # Shows on the run summary page which environment the tests ran in (the Playwright Docker image).
+      - name: Test environment
+        run: |
+          {
+            echo "### Test environment"
+            echo "- Docker container: $( [ -f /.dockerenv ] && echo yes || echo no )"
+            echo "- OS: $(. /etc/os-release && echo "$PRETTY_NAME")"
+            echo "- Node: $(node --version)"
+            echo "- Playwright: $(npx playwright --version | sed "s/Version //")"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: The app is up
+        run: node scripts/wait-for-app.ts
+      - run: npx playwright test --project=e2e-chromium --grep-invert "@known-bug" --pass-with-no-tests
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
