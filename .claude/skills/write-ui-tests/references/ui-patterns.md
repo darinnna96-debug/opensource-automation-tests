@@ -10,12 +10,12 @@ classes, dialogs, toasts, slow pages) here as they are found.
 | UI specs | `tests/e2e/<area>/<area>-<flow>.spec.ts` (e.g. `tests/e2e/login/login-submit.spec.ts`) |
 | Page objects | `src/ui/pages/<page>.ts` extending `BasePage`; dialogs and parts in `src/ui/pages/components/` |
 | Fixtures | `src/ui/fixtures/ui-fixtures.ts` (`import { test, expect } from '@ui/fixtures/ui-fixtures'`) |
-| Helpers | `src/ui/helpers/`: `test-data.ts` (`uniqueName()`, `QA_PREFIX`, `xpathString()`); add `<area>-texts.ts` (expected texts), `<area>-network.ts` (waits, request checks, mocks) per area |
+| Helpers | `src/ui/helpers/`: `test-data.ts` (`uniqueName()`, `QA_PREFIX`, `UNKNOWN_USER`, `xpathString()`); `app-paths.ts` (`APP_PATHS`, `urlEndingWith()` for `toHaveURL`); `session.ts` (`LOGGED_OUT`); `login-network.ts` (`watchLoginRequest()`); add `<area>-texts.ts` (expected texts), `<area>-network.ts` (waits, request checks, mocks) per area |
 | Timeouts | `src/config/timeouts.ts` (`TIMEOUT.page`, `.response`, `.toast`, `.noRequest`, `.test`, `.slowTest`, `.lock`) |
 | Locks | `src/utils/account-lock.ts` |
 | Projects | `setup` (logs in once, `playwright/.auth/user.json`), `e2e-chromium`, `e2e-firefox`, `e2e-webkit` |
 
-Logged-out tests: `test.use({ storageState: { cookies: [], origins: [] } })`.
+Logged-out tests: `test.use({ storageState: LOGGED_OUT })` (`@ui/helpers/session`).
 Start-up dialogs that can appear on any page (cookie banner, "what's new"): answer them once for every page with
 `page.addLocatorHandler` in a component (e.g. `src/ui/pages/components/app-notice-dialogs.ts`), wired in the fixtures.
 
@@ -39,6 +39,8 @@ listedItem(name: string): Locator {
 - Never `getByText`, `getByRole({ name })`, `getByLabel`, `hasText` for locating (assertions may use texts).
 - Generated ids (e.g. `:r21:`) change on every render: never use them.
 - One page object per page; dialogs as components. No `expect` inside page objects.
+- OrangeHRM field messages ("Required" ...): `BasePage.fieldMessage('<input name>')` (the field's
+  `.oxd-input-group__message`); "no message" = `toHaveCount(0)` on it.
 - A panel that stays open can duplicate names: scope locators to the part of the page they belong to.
 
 ## Fixtures and data
@@ -46,6 +48,8 @@ listedItem(name: string): Locator {
 | Fixture | Gives |
 |---|---|
 | `loginPage` | the login page object |
+| `resetPasswordPage` | the Reset Password page object (`open()` waits for its form) |
+| `appHeader` | the top bar after login (`topBar`, `pageTitle`, `userMenu`); `toHaveCount(0)` on `topBar` = logged out |
 
 Add a row for every new fixture. A fixture prepares before the test and cleans up after it, even on failure:
 

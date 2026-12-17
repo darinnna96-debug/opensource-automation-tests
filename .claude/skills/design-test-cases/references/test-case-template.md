@@ -6,10 +6,23 @@ Case format, area codes, the output document and the self-check.
 
 `TC-<AREA>-<NNN>`, three digits, one sequence per area, never reused.
 
-| Area | Code |
-|---|---|
-| Login and session | LOG |
-| Profile / user settings | USR |
+OrangeHRM main-menu modules (seen as Admin, explorations/login.md); paths under `/web/index.php`.
+
+| Area | Code | Entry path |
+|---|---|---|
+| Login and session (login, logout, reset password, redirects) | LOG | `/auth/login` |
+| My Info / user menu (own profile, Change Password) | USR | `/pim/viewMyDetails`, `/pim/updatePassword` |
+| Admin | ADM | `/admin/viewAdminModule` |
+| PIM | PIM | `/pim/viewPimModule` |
+| Leave | LEV | `/leave/viewLeaveModule` |
+| Time | TIM | `/time/viewTimeModule` |
+| Recruitment | REC | `/recruitment/viewRecruitmentModule` |
+| Performance | PRF | `/performance/viewPerformanceModule` |
+| Dashboard | DSH | `/dashboard/index` |
+| Directory | DIR | `/directory/viewDirectory` |
+| Maintenance | MNT | `/maintenance/viewMaintenanceModule` |
+| Claim | CLM | `/claim/viewClaimModule` |
+| Buzz | BUZ | `/buzz/viewBuzz` |
 
 New area: pick a short code (2-4 capitals) and add it here.
 

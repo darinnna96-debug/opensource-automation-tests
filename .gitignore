@@ -1,4 +1,5 @@
 node_modules/
+.agents
 
 # Secrets: the test accounts' logins. Never commit them.
 .env
@@ -14,6 +15,7 @@ NOTES.md
 # Playwright
 /test-results/
 /playwright-report/
+/run-results/
 /playwright/.cache/
 /playwright/.auth/
 blob-report/

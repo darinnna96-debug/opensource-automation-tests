@@ -8,6 +8,12 @@ export function uniqueName(length = 16): string {
   return `${QA_PREFIX}${unique}`.slice(0, Math.max(length, QA_PREFIX.length + 6));
 }
 
+// A login that matches no account (for failed-login tests; never the shared Admin account, which could get locked).
+export const UNKNOWN_USER = {
+  username: `${QA_PREFIX}not-a-user`,
+  password: `${QA_PREFIX}not-a-password`,
+} as const;
+
 // XPath string literal that is safe for any text (quotes included), for locators anchored on test data.
 export function xpathString(text: string): string {
   if (!text.includes("'")) return `'${text}'`;

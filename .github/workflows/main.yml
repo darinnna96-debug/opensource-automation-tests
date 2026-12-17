@@ -50,9 +50,19 @@ jobs:
         run: node scripts/wait-for-app.ts
       - run: npx playwright test --project=e2e-chromium --grep-invert "@known-bug" --pass-with-no-tests
       - uses: actions/upload-artifact@v7
+        id: report-upload
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: playwright-report/
+          # run-results/ (the JSON) lets /test-report report on this run.
+          path: |
+            playwright-report/
+            run-results/
           retention-days: 7
           if-no-files-found: ignore
+      # Results per browser, failed and flaky tests, test-case coverage on the run summary page.
+      - name: Test summary
+        if: ${{ !cancelled() }}
+        env:
+          REPORT_URL: ${{ steps.report-upload.outputs.artifact-url }}
+        run: node scripts/run-summary.mjs

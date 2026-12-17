@@ -1,7 +1,7 @@
 # UI Automation Tests
 
 Playwright + TypeScript UI (E2E) test suite, with a Claude Code QA workflow (explore -> design test cases ->
-write tests -> review -> report bugs). The app under test is described in `.claude/qa-project-context.md`.
+write tests -> review -> report bugs -> test report). The app under test is described in `.claude/qa-project-context.md`.
 
 ## Stack
 
@@ -13,7 +13,7 @@ write tests -> review -> report bugs). The app under test is described in `.clau
 
 ```
 .claude/                 Claude Code: skills, QA documents, project context, handoff note, memory copy
-  skills/                explore-feature, design-test-cases, write-ui-tests, review-tests, report-bug
+  skills/                explore-feature, design-test-cases, write-ui-tests, review-tests, report-bug, test-report
   qa-project-context.md  project facts, accounts, status log, known bugs, "confirmed by design"
   HANDOFF.md             where the work stands, next steps
 .github/workflows/       pr-gate, main, nightly, known-bugs
@@ -49,6 +49,7 @@ Never commit `.env`. The saved session in `playwright/.auth/` is ignored too.
 | 3. Write the approved UI cases | `/write-ui-tests <feature> <TC ids>` | `tests/e2e/<area>/...spec.ts` |
 | 4. Review them (proves each check can fail) | `/review-tests <feature> <TC ids>` | `.claude/skills/review-tests/reviews/<feature>-<date>.md` |
 | 5. Report real app failures | `/report-bug` (`/report-bug answers` for dev replies) | `bug-reports.md` |
+| 6. Report the run to the team (metrics, trend) | `/test-report` (`/test-report ci <run-id>` for a CI run) | `.claude/skills/test-report/reports/<date>.md` |
 
 Put the product specification (if there is one) in `.claude/skills/explore-feature/references/`.
 
@@ -62,6 +63,7 @@ npm run test:ui               # Playwright UI mode
 npm run test:critical         # @critical only (Chromium)
 npm run test:known-bugs       # @known-bug only (they fail until the bug is fixed)
 npm run report                # open the last HTML report
+npm run report:summary        # short summary of the last run (per browser, failed, flaky, test cases)
 npm run typecheck && npm run lint
 ```
 
@@ -85,6 +87,10 @@ Keep the image version equal to `@playwright/test` (`npm run check:playwright-im
 | Main gate | push to main | whole suite, Chromium, without `@known-bug` |
 | Nightly | by hand (schedule off) | all browsers, flaky counts as failure |
 | Known bugs | push to main, by hand | only `@known-bug`, not blocking; lists the ones that pass now |
+
+PR gate, Main gate and Nightly write a test summary on the run's page in the Actions tab
+(`scripts/run-summary.mjs`): results per browser, failed and flaky tests, the slowest tests, how many test
+cases are automated, and a link to the HTML report.
 
 GitHub settings: repository variables `FE_BASE_URL`, `LOGIN_PATH`; secrets `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`.
 

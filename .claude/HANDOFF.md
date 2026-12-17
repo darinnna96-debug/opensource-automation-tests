@@ -1,7 +1,7 @@
 # Where we left off (2026-12-17)
 
-A new UI-only project with the same structure and QA skills as Darina's earlier Playwright suite. Nothing app-specific is set
-up yet.
+A new UI-only project with the same structure and QA skills as Darina's earlier Playwright suite. App under test:
+OrangeHRM public demo (`.claude/qa-project-context.md` "Project"). Login page locators set; nothing explored yet.
 
 ## The workflow (skills in `.claude/skills/`)
 
@@ -13,15 +13,17 @@ up yet.
 
 ## Next steps
 
-1. Choose the app under test; fill in `.claude/qa-project-context.md` "Project" and "Test accounts".
-2. Darina: `cp .env.example .env` and fill it in (Claude never reads `.env`).
+1. Done: app chosen (OrangeHRM demo), "Project" and "Test accounts" filled in, `LoginPage` locators set.
+2. Darina: `cp .env.example .env` and fill in the demo username/password shown on the login page (Claude never
+   reads `.env`).
 3. `npm install`, `npx playwright install --with-deps`.
-4. `/explore-feature login` -> replace the starter locators in `src/ui/pages/login-page.ts` and the "logged in"
-   signal in `tests/e2e/auth.setup.ts`.
+4. `/explore-feature login` -> replace the starter "logged in" signal in `tests/e2e/auth.setup.ts` (the URL after
+   login or an element only a logged-in user sees).
 5. Darina: `npx playwright test --project=setup` (saves the session that Claude and the tests use).
 6. First feature: `/explore-feature <feature>`.
-7. Add the area codes of the app to `.claude/skills/design-test-cases/references/test-case-template.md`.
-8. GitHub: repository variables `FE_BASE_URL`, `LOGIN_PATH`; secrets `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`.
+7. Add the area codes of the app (its main-menu modules, seen after login) to `.claude/skills/design-test-cases/references/test-case-template.md`.
+8. GitHub: repository variables `FE_BASE_URL` = `https://opensource-demo.orangehrmlive.com`, `LOGIN_PATH` =
+   `/web/index.php/auth/login`; secrets `TEST_USER_EMAIL` (the username), `TEST_USER_PASSWORD`.
 
 ## Waiting for the dev team
 

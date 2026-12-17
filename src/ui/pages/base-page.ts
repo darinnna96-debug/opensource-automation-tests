@@ -3,6 +3,13 @@ import { Locator, Page } from '@playwright/test';
 export abstract class BasePage {
   constructor(protected readonly page: Page) {}
 
+  // The OXD message under a form field ("Required" ...), found by the field's name attribute.
+  protected fieldMessage(fieldName: string): Locator {
+    return this.page.locator(
+      `form .oxd-input-group:has(input[name="${fieldName}"]) .oxd-input-group__message`,
+    );
+  }
+
   // Navigates to a path relative to the configured FE_BASE_URL.
   async goto(path: string): Promise<void> {
     await this.page.goto(path);

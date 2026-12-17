@@ -87,6 +87,7 @@ jobs:
         if: steps.risk.outputs.ui == 'targeted'
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/critical
+          PLAYWRIGHT_JSON_OUTPUT_FILE: run-results/critical.json
         run: npx playwright test --project=e2e-chromium --grep "@critical" --grep-invert "@known-bug" --pass-with-no-tests
 
       # ...plus the other tests that are changed or import something that changed.
@@ -94,6 +95,7 @@ jobs:
         if: ${{ !cancelled() && steps.health.outcome == 'success' && steps.risk.outputs.ui == 'targeted' }}
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/affected
+          PLAYWRIGHT_JSON_OUTPUT_FILE: run-results/affected.json
         run: >
           npx playwright test --project=e2e-chromium
           --only-changed=${{ steps.risk.outputs.base }}
@@ -101,9 +103,20 @@ jobs:
           --pass-with-no-tests
 
       - uses: actions/upload-artifact@v7
+        id: report-upload
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
-          path: playwright-report/
+          # run-results/ (the JSON) lets /test-report report on this run.
+          path: |
+            playwright-report/
+            run-results/
           retention-days: 7
           if-no-files-found: ignore
+      # Results, failed and flaky tests, test-case coverage on the run summary page (both runs of a targeted
+      # check together); a docs-only change runs no tests and gets none.
+      - name: Test summary
+        if: ${{ !cancelled() && steps.risk.outputs.ui != 'none' }}
+        env:
+          REPORT_URL: ${{ steps.report-upload.outputs.artifact-url }}
+        run: node scripts/run-summary.mjs

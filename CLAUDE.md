@@ -26,6 +26,9 @@ Workflow for a feature (skills in `.claude/skills/`):
 5. `/report-bug` - turns real app failures of the last run into `bug-reports.md` entries (after ruling out
    environment outages and test problems); `/report-bug answers` applies the dev team's comments (`@known-bug`,
    by design, fixed).
+6. `/test-report [ci <run-id>]` - turns the last run into a dated report for the team (results, each failure
+   explained, flaky tests, test cases automated, bugs, metrics with targets and the change since the last report),
+   `test-report/reports/<date>.md`.
 
 ## Rules for tests
 - Never guess app behaviour, texts or error messages: confirm them in the real test app first (exploration).

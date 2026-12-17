@@ -13,9 +13,11 @@ export default defineConfig({
   workers: process.env.CI ? 4 : undefined,
   // A broken environment fails everything: stop instead of recording hundreds of failures.
   maxFailures: process.env.CI ? 30 : undefined,
+  // The JSON results feed scripts/run-summary.mjs (npm run report:summary). A run that needs its own file sets
+  // PLAYWRIGHT_JSON_OUTPUT_FILE; not test-results/, which Playwright empties at the start of every run.
   reporter: process.env.CI
-    ? [['html', { open: 'never' }], ['github'], ['list']]
-    : [['html', { open: 'never' }], ['list']],
+    ? [['html', { open: 'never' }], ['json', { outputFile: 'run-results/results.json' }], ['github'], ['list']]
+    : [['html', { open: 'never' }], ['json', { outputFile: 'run-results/results.json' }], ['list']],
 
   use: {
     baseURL: env.feBaseUrl,

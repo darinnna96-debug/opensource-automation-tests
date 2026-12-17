@@ -14,6 +14,7 @@
     "test:critical": "playwright test --project=e2e-chromium --grep @critical --grep-invert @known-bug",
     "test:known-bugs": "playwright test --project=e2e-chromium --grep @known-bug --retries=0",
     "report": "playwright show-report",
+    "report:summary": "node scripts/run-summary.mjs",
     "codegen": "playwright codegen",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",

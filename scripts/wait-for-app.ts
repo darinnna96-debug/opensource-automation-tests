@@ -1,7 +1,12 @@
 // Fails fast when the test environment is down, so an outage shows up as one clear error instead of hundreds of
 // failed tests and a huge report. Any answer below 500 counts as up.
 // Runs on Node 22.18+ without a build step: node scripts/wait-for-app.ts
-export {};
+import { existsSync } from 'node:fs';
+
+// Locally FE_BASE_URL comes from .env; in CI from the repository variable (there is no .env there). A variable
+// that is already set wins over the file.
+const envFile = new URL('../.env', import.meta.url);
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const appUrl = process.env.FE_BASE_URL;
 if (!appUrl) {
