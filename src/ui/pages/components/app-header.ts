@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { APP_PATHS } from '@ui/helpers/app-paths';
 
 // The top bar of every page after login; a logged-out user never sees it.

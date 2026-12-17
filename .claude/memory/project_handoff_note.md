@@ -14,4 +14,4 @@ the "Status log" of `.claude/qa-project-context.md` (see [[project-status-sectio
 **How to apply:** read HANDOFF.md at the start of a session. Do not update it after ordinary tasks (Darina: "we do
 not need to update the handoff file anymore only when we need to migrate to another pc"): refresh it only when she
 says she is moving to another computer, or when the project's next steps change completely. Day-to-day status goes
-to "Current status" in qa-project-context.md. Teaching style: [[feedback-teaching-style]].
+to "Current status" in qa-project-context.md.

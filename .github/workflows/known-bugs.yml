@@ -1,11 +1,9 @@
 name: Known bugs
 
-# Runs the tests tagged @known-bug: they check the CORRECT behaviour of bugs that are not fixed yet, so this
-# workflow is red while a bug exists. Do not make it a required check - it is meant to stay visible without
-# blocking merges. When a bug is fixed its test turns green; then remove the tag.
+# By hand only (Actions tab): the tests tagged @known-bug. After every merge into main they run in the Main gate
+# workflow (job "known bugs", not blocking). They check the CORRECT behaviour of bugs that are not fixed yet, so
+# this run is red while a bug exists. A test that passes now means its bug is fixed: remove the tag.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +21,6 @@ jobs:
       group: ui-tests
       cancel-in-progress: false
     env:
-      TEST_ENV: dev
       FE_BASE_URL: ${{ vars.FE_BASE_URL }}
       LOGIN_PATH: ${{ vars.LOGIN_PATH }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
@@ -40,8 +37,17 @@ jobs:
         run: node scripts/wait-for-app.ts
       - name: Run the known-bug tests (no retries, they fail the same way every time)
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/known-bugs.json
-        run: npx playwright test --project=e2e-chromium --grep "@known-bug" --retries=0 --reporter=list,json --pass-with-no-tests
+          PLAYWRIGHT_JSON_OUTPUT_FILE: run-results/known-bugs.json
+        run: >
+          npx playwright test --project=e2e-chromium --grep "@known-bug" --retries=0 --reporter=list,json
+          --pass-with-no-tests
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
+        with:
+          name: known-bugs-report
+          path: run-results/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Summary
         if: ${{ !cancelled() && steps.health.outcome == 'success' }}
-        run: node scripts/known-bugs-summary.mjs test-results/known-bugs.json
+        run: node scripts/known-bugs-summary.mjs run-results/known-bugs.json

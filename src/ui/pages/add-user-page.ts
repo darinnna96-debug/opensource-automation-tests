@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { TIMEOUT } from '@config/timeouts';
 import { APP_PATHS } from '@ui/helpers/app-paths';
 import { xpathString } from '@ui/helpers/test-data';
@@ -29,8 +29,7 @@ export class AddUserPage extends BasePage {
     super(page);
     const form = page.locator('form.oxd-form');
     this.title = page.locator('.orangehrm-main-title');
-    // The fields have no name attribute: by their place in the form grid (User Role, Employee Name, Status,
-    // Username).
+    // The fields have no name attribute: by their place in the grid (Role, Employee Name, Status, Username).
     const fields = form.locator('.oxd-grid-item');
     this.roleSelect = fields.nth(0).locator('.oxd-select-text');
     this.employeeNameInput = fields.nth(1).locator('input');

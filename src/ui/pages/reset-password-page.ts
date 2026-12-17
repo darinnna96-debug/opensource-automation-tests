@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { TIMEOUT } from '@config/timeouts';
 import { APP_PATHS } from '@ui/helpers/app-paths';
 import { BasePage } from './base-page';
@@ -15,9 +15,13 @@ export class ResetPasswordPage extends BasePage {
     super(page);
     this.title = page.locator('.orangehrm-forgot-password-title');
     this.usernameInput = page.locator('form input[name="username"]');
-    this.usernameError = this.fieldMessage('username');
-    this.resetButton = page.locator('form button[type="submit"].orangehrm-forgot-password-button--reset');
-    this.cancelButton = page.locator('form button[type="button"].orangehrm-forgot-password-button--cancel');
+    this.usernameError = this.messageUnder(this.usernameInput);
+    this.resetButton = page.locator(
+      'form button[type="submit"].orangehrm-forgot-password-button--reset',
+    );
+    this.cancelButton = page.locator(
+      'form button[type="button"].orangehrm-forgot-password-button--cancel',
+    );
   }
 
   // Opens the page directly and waits until the form is drawn (the demo can be slow).

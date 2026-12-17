@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 // The app's "Are you Sure?" confirmation dialog (explorations/pim.md "Delete dialog").
 export class ConfirmDialog {

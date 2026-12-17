@@ -72,6 +72,7 @@ Workflow for a feature (skills in `.claude/skills/`):
 - `.env`, `.env.local` and `NOTES.md` must stay in `.gitignore`.
 - Before a big change (restructure, rewrite, many files), show the plan and wait for approval.
 - Before an experiment that creates or changes data in the app, say what and why, and ask first.
-- After changes run: `npx tsc --noEmit`, `npx eslint . --ext .ts`, then the affected tests.
+- After changes run: `npx tsc --noEmit`, `npx eslint . --ext .ts`, `npm run format:check`, then the affected
+  tests and `npm run check:data`.
 - Report failing tests as real bugs only after confirming the test environment itself is healthy
   (`node scripts/wait-for-app.ts`; a slow or overloaded environment is not a bug).

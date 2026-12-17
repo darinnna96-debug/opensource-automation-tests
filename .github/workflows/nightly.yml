@@ -25,7 +25,6 @@ jobs:
       group: ui-tests
       cancel-in-progress: false
     env:
-      TEST_ENV: dev
       FE_BASE_URL: ${{ vars.FE_BASE_URL }}
       LOGIN_PATH: ${{ vars.LOGIN_PATH }}
       TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
@@ -48,13 +47,14 @@ jobs:
             echo "- Playwright: $(npx playwright --version | sed "s/Version //")"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: The app is up
+        id: health
         run: node scripts/wait-for-app.ts
       - name: All browsers, flaky tests count as failures
         run: npx playwright test --grep-invert "@known-bug" --fail-on-flaky-tests --pass-with-no-tests
-      # When the app has a clean-up check (see .claude/qa-project-context.md "Test data"), run it here:
-      # - name: Test accounts are clean
-      #   if: ${{ !cancelled() }}
-      #   run: npm run check:data
+      # No QA- user or employee left by the run (read-only, with the session the setup saved).
+      - name: No test data left
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
+        run: npm run check:data
       - uses: actions/upload-artifact@v7
         id: report-upload
         if: ${{ !cancelled() }}

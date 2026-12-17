@@ -3,7 +3,8 @@
 Environment for all reports: OrangeHRM OS 5.9.1 public demo, `https://opensource-demo.orangehrmlive.com` (see
 `.claude/qa-project-context.md` "Project"), QA test accounts. Last updated 2026-12-17.
 
-`@known-bug` tests run non-blocking: in the "Known bugs" workflow, locally with `npm run test:known-bugs`.
+`@known-bug` tests run non-blocking: in the Main gate's known-bug job (by hand: the "Known bugs" workflow), locally
+with `npm run test:known-bugs`.
 
 | ID | Title | Area | Severity (QA) | Dev priority | Status |
 |---|---|---|---|---|---|

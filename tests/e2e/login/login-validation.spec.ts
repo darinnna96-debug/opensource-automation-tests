@@ -48,7 +48,10 @@ test.describe('Login form validation', { tag: '@critical' }, () => {
   });
 
   // TC-LOG-003: spaces only count as an empty username.
-  test('User sees "Required" under Username when it contains only spaces', async ({ page, loginPage }) => {
+  test('User sees "Required" under Username when it contains only spaces', async ({
+    page,
+    loginPage,
+  }) => {
     await loginPage.usernameInput.fill('   ');
     await loginPage.submitButton.click();
 

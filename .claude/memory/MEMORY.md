@@ -5,4 +5,5 @@
 - [UI tests assert in the UI](feedback_ui_tests_ui_assertions.md) — UI checks first; request check only when the UI cannot show it, with a comment
 - [No branches, commits or pushes](feedback_no_branches_or_commits.md) — never create branches, commit or push, not even after a "yes" to a plan; only Darina commits and pushes
 - [Handoff note](project_handoff_note.md) — .claude/HANDOFF.md: read first in a new session; update it only when Darina migrates to another PC
-- [Teaching style for Darina](feedback_teaching_style.md) — one short step at a time, hints not finished code, Bulgarian on request
+- [Test title style decision](test-title-style-decision.md) — keep the CLAUDE.md title style; don't propose renaming
+- [Comment length preference](comment-length-preference.md) — comments as short as possible; one-line file headers

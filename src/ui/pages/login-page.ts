@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { env } from '@config/env';
 import { TIMEOUT } from '@config/timeouts';
 import { BasePage } from './base-page';
@@ -24,8 +24,8 @@ export class LoginPage extends BasePage {
     this.submitButton = page.locator('form button[type="submit"]');
     // The alert above the form after a failed login ("Invalid credentials"); role attribute, not OXD classes.
     this.errorAlert = page.locator('.orangehrm-login-error [role="alert"]');
-    this.usernameError = this.fieldMessage('username');
-    this.passwordError = this.fieldMessage('password');
+    this.usernameError = this.messageUnder(this.usernameInput);
+    this.passwordError = this.messageUnder(this.passwordInput);
     // "Forgot your password?" is a plain <p>, not a link (explorations/login.md Q-3).
     this.forgotPasswordLink = page.locator('.orangehrm-login-forgot-header');
     // OrangeHRM's social-media links under the form (LinkedIn, Facebook, Twitter, YouTube).

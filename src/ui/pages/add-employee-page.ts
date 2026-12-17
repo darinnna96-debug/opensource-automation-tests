@@ -1,7 +1,14 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { TIMEOUT } from '@config/timeouts';
 import { APP_PATHS } from '@ui/helpers/app-paths';
 import { BasePage } from './base-page';
+
+// The details of a new employee: the required names and an own Employee Id.
+export type NewEmployee = {
+  firstName: string;
+  lastName: string;
+  employeeId: string;
+};
 
 // PIM > Add Employee (explorations/pim.md "Add Employee"; no data-testid, no visible text used).
 export class AddEmployeePage extends BasePage {
@@ -51,10 +58,10 @@ export class AddEmployeePage extends BasePage {
   }
 
   // Fills the first and last name (the only required fields) and the Employee Id, and clicks Save.
-  async addEmployee(firstName: string, lastName: string, employeeId: string): Promise<void> {
-    await this.firstNameInput.fill(firstName);
-    await this.lastNameInput.fill(lastName);
-    await this.employeeIdInput.fill(employeeId);
+  async addEmployee(employee: NewEmployee): Promise<void> {
+    await this.firstNameInput.fill(employee.firstName);
+    await this.lastNameInput.fill(employee.lastName);
+    await this.employeeIdInput.fill(employee.employeeId);
     await this.saveButton.click();
   }
 
@@ -62,12 +69,5 @@ export class AddEmployeePage extends BasePage {
   async showLoginDetails(): Promise<void> {
     await this.loginDetailsSwitch.click();
     await this.usernameInput.waitFor();
-  }
-
-  // The message under one field: the nearest input group (the name fields share an outer one).
-  messageUnder(input: Locator): Locator {
-    return input.locator(
-      'xpath=ancestor::div[contains(@class,"oxd-input-group")][1]/span[contains(@class,"oxd-input-group__message")]',
-    );
   }
 }

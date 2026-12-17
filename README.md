@@ -18,10 +18,11 @@ write tests -> review -> report bugs -> test report). The app under test is desc
   HANDOFF.md             where the work stands, next steps
 .github/workflows/       pr-gate, main, nightly, known-bugs
 docs/GETTING-STARTED.md  a short guide for a new team member
-scripts/                 wait-for-app (health check), select-tests (PR risk), known-bugs summary, image check
+scripts/                 wait-for-app (health check), select-tests (PR risk), run-summary, known-bugs summary,
+                         check-test-data (no QA- data left), image check
 src/
   config/                env.ts (reads .env), timeouts.ts (named waits)
-  ui/pages/              page objects (BasePage, LoginPage); components/ for dialogs and parts
+  ui/pages/              page objects (BasePage, ListPage, LoginPage ...); components/ for dialogs and parts
   ui/fixtures/           ui-fixtures.ts: `import { test, expect } from '@ui/fixtures/ui-fixtures'`
   ui/helpers/            texts, test data (uniqueName with the QA- prefix), network waits, mocks
   utils/                 account-lock.ts (one test at a time changes shared account state)
@@ -64,7 +65,8 @@ npm run test:critical         # @critical only (Chromium)
 npm run test:known-bugs       # @known-bug only (they fail until the bug is fixed)
 npm run report                # open the last HTML report
 npm run report:summary        # short summary of the last run (per browser, failed, flaky, test cases)
-npm run typecheck && npm run lint
+npm run check:data            # no QA- user or employee left in the test app
+npm run typecheck && npm run lint && npm run format:check
 ```
 
 ## Running tests in Docker
@@ -83,10 +85,10 @@ Keep the image version equal to `@playwright/test` (`npm run check:playwright-im
 
 | Workflow | When | What runs |
 |---|---|---|
-| PR gate | pull request to main | static checks; then by risk (`scripts/select-tests.mjs`): docs only = nothing, test/page change = `@critical` + affected tests, config/fixtures/dependencies = whole suite (Chromium) |
-| Main gate | push to main | whole suite, Chromium, without `@known-bug` |
-| Nightly | by hand (schedule off) | all browsers, flaky counts as failure |
-| Known bugs | push to main, by hand | only `@known-bug`, not blocking; lists the ones that pass now |
+| PR gate | pull request to main | static checks (types, lint, format, image version); then by risk (`scripts/select-tests.mjs`): docs only = nothing, test/page change = `@critical` + affected tests, config/fixtures/dependencies = whole suite (Chromium) |
+| Main gate | push to main | whole suite, Chromium, without `@known-bug`; then a second job with only `@known-bug` (not blocking; lists the ones that pass now) |
+| Nightly | by hand (schedule off) | all browsers, flaky counts as failure, then `npm run check:data` |
+| Known bugs | by hand | only `@known-bug` (the same as the Main gate's second job) |
 
 PR gate, Main gate and Nightly write a test summary on the run's page in the Actions tab
 (`scripts/run-summary.mjs`): results per browser, failed and flaky tests, the slowest tests, how many test

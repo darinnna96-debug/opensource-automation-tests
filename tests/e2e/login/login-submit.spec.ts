@@ -22,7 +22,11 @@ test.describe('Login form', { tag: '@critical' }, () => {
   });
 
   // TC-LOG-014: the main flow every other test depends on.
-  test('User logs in successfully with valid credentials', async ({ page, loginPage, appHeader }) => {
+  test('User logs in successfully with valid credentials', async ({
+    page,
+    loginPage,
+    appHeader,
+  }) => {
     // Skipped only locally: in CI a missing secret must fail the run, not hide the main login check.
     test.skip(!process.env.CI && !hasCredentials, 'TEST_USER_EMAIL/PASSWORD not set');
 
@@ -30,7 +34,9 @@ test.describe('Login form', { tag: '@critical' }, () => {
 
     await expect(page).toHaveURL(dashboardUrl, { timeout: TIMEOUT.page });
     // The page draws after the URL changes: the first element gets the slow-page wait.
-    await expect(appHeader.pageTitle).toHaveText(LOGIN_TEXTS.dashboardTitle, { timeout: TIMEOUT.page });
+    await expect(appHeader.pageTitle).toHaveText(LOGIN_TEXTS.dashboardTitle, {
+      timeout: TIMEOUT.page,
+    });
     // The user's name is shared demo data that others change: only check the menu is there.
     await expect(appHeader.userMenu).toBeVisible();
 
@@ -66,7 +72,10 @@ test.describe('Login form', { tag: '@critical' }, () => {
   });
 
   // TC-LOG-010
-  test('User no longer sees "Invalid credentials" after reloading the login page', async ({ page, loginPage }) => {
+  test('User no longer sees "Invalid credentials" after reloading the login page', async ({
+    page,
+    loginPage,
+  }) => {
     await loginPage.login(UNKNOWN_USER.username, UNKNOWN_USER.password);
     await expect(loginPage.errorAlert).toHaveText(LOGIN_TEXTS.invalidCredentials, {
       timeout: TIMEOUT.response,

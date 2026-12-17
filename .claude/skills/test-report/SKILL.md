@@ -34,8 +34,9 @@ failed, and how the numbers compare with the targets and with the last report.
 **Local:** the `.json` files in `run-results/` (written by every run, see `playwright.config.ts`), and for failures
 `test-results/<test>/error-context.md` and the screenshots.
 
-**CI:** only the PR gate, Main gate and Nightly workflows upload their results (the artifact "playwright-report",
-with `run-results/` inside). Known bugs uploads nothing: its own summary on the run page is its report.
+**CI:** the PR gate, Main gate and Nightly workflows upload their results (the artifact "playwright-report", with
+`run-results/` inside). The known-bug run (Main gate's second job, or the Known bugs workflow) uploads
+"known-bugs-report" (`run-results/known-bugs.json`); its summary on the run page lists the bugs still open.
 - `gh` needs to be installed and signed in by Darina. In the Claude desktop app run it in the Terminal panel
   (`run_in_terminal`), from the repo folder, not in Claude's own shell: `gh` keeps the login in the Windows
   credential store, which the sandboxed shell cannot see ("You are not logged into any GitHub hosts" although

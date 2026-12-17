@@ -20,6 +20,8 @@ NOTES.md
 /playwright/.auth/
 blob-report/
 .playwright-mcp/
+# Browser console logs the Playwright MCP writes next to the explorations
+.claude/skills/explore-feature/explorations/*.log
 
 # Build
 dist/

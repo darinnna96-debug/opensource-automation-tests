@@ -9,9 +9,8 @@ function required(name: string, value: string | undefined): string {
 }
 
 export const env = {
-  testEnv: process.env.TEST_ENV ?? 'dev',
   feBaseUrl: required('FE_BASE_URL', process.env.FE_BASE_URL),
-  loginPath: process.env.LOGIN_PATH ?? '/login',
+  loginPath: process.env.LOGIN_PATH ?? '/web/index.php/auth/login',
   // The main test account; add one pair per extra role when the app needs it.
   // OrangeHRM logs in with a username: TEST_USER_EMAIL holds it (the name is kept for the CI secrets).
   username: process.env.TEST_USER_EMAIL ?? '',

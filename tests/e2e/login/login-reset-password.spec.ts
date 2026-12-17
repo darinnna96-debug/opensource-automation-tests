@@ -24,7 +24,9 @@ test.describe('Reset password', { tag: '@critical' }, () => {
     await loginPage.forgotPasswordLink.click();
 
     await expect(page).toHaveURL(resetPasswordUrl, { timeout: TIMEOUT.page });
-    await expect(resetPasswordPage.title).toHaveText(LOGIN_TEXTS.resetPasswordTitle, { timeout: TIMEOUT.page });
+    await expect(resetPasswordPage.title).toHaveText(LOGIN_TEXTS.resetPasswordTitle, {
+      timeout: TIMEOUT.page,
+    });
   });
 
   // TC-LOG-019

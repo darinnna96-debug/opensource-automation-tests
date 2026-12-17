@@ -27,9 +27,9 @@ npm run report
 ## 3. How a UI test reads
 
 ```typescript
+// Renaming an item; the test's own QA- item is deleted afterwards (TC-XXX-001).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 
-// Area: <area>. Test basis: explorations/<feature>.md. Cases: TC-XXX-001. Data: a QA- item.
 test.describe('<Area>', { tag: '@standard' }, () => {
   // TC-XXX-001
   test('User sees the saved name after a reload', async ({ page, itemPage }) => {
@@ -43,7 +43,8 @@ test.describe('<Area>', { tag: '@standard' }, () => {
 });
 ```
 
-The test says what the user does and checks exactly what the user sees. The locators live in the page object.
+The file starts with a one-line header: what it tests, a data note, the case ids. The test says what the user
+does and checks exactly what the user sees. The locators live in the page object.
 
 ## 4. Rules (the short version)
 
@@ -60,7 +61,8 @@ The test says what the user does and checks exactly what the user sees. The loca
 2. Find or write the test case in `.claude/skills/design-test-cases/test-cases/<feature>.md`.
 3. Add the locators to the page object.
 4. Write the test in `tests/e2e/<area>/`, with the TC id in a comment and a risk tag on the describe.
-5. Run `npx tsc --noEmit`, `npx eslint . --ext .ts` and the test on all three browsers.
+5. Run `npx tsc --noEmit`, `npx eslint . --ext .ts`, `npm run format:check` and the test on all three browsers,
+   then `npm run check:data` (no `QA-` data left).
 
 ## 6. Words used here
 

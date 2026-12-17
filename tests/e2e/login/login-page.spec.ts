@@ -31,10 +31,14 @@ test.describe('Login page', { tag: '@standard' }, () => {
     loginPage,
   }) => {
     await expect(loginPage.socialLinks).toHaveCount(socialPages.length);
-    const hrefs = await loginPage.socialLinks.evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+    const hrefs = await loginPage.socialLinks.evaluateAll((links) =>
+      links.map((a) => a.getAttribute('href')),
+    );
     expect(hrefs, 'links and their order').toEqual(socialPages);
 
-    const targets = await loginPage.socialLinks.evaluateAll((links) => links.map((a) => a.getAttribute('target')));
+    const targets = await loginPage.socialLinks.evaluateAll((links) =>
+      links.map((a) => a.getAttribute('target')),
+    );
     expect(targets, 'every link opens in a new tab').toEqual(socialPages.map(() => '_blank'));
   });
 

@@ -1,9 +1,14 @@
 // Turns the JSON report of the @known-bug run into a short list: which bugs are still open and
 // which tests now pass (their bug was probably fixed, so the @known-bug tag can be removed).
 // Usage: node scripts/known-bugs-summary.mjs <path-to-json-report>
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
-const report = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const file = process.argv[2];
+if (!existsSync(file)) {
+  console.error(`No results in ${file}: the known-bug run did not finish (see its step).`);
+  process.exit(1);
+}
+const report = JSON.parse(readFileSync(file, 'utf8'));
 
 const tests = [];
 const collect = (suite) => {

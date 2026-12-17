@@ -8,7 +8,7 @@ classes, dialogs, toasts, slow pages) here as they are found.
 | What | Where |
 |---|---|
 | UI specs | `tests/e2e/<area>/<area>-<flow>.spec.ts` (e.g. `tests/e2e/login/login-submit.spec.ts`) |
-| Page objects | `src/ui/pages/<page>.ts` extending `BasePage`; dialogs and parts in `src/ui/pages/components/` |
+| Page objects | `src/ui/pages/<page>.ts` extending `BasePage` (`messageUnder(input)`, `tabTo()`); list pages (filter + table) extend `ListPage` (`searchButton`, `recordCount`, `rows`, `waitForRows()`, `deleteButton(row)` by its trash icon, protected `filterFields`, `cell(row, column)`, `rowWith(column, text)`); dialogs and parts in `src/ui/pages/components/` |
 | Fixtures | `src/ui/fixtures/ui-fixtures.ts` (`import { test, expect } from '@ui/fixtures/ui-fixtures'`) |
 | Helpers | `src/ui/helpers/`: `test-data.ts` (`uniqueName()`, `QA_PREFIX`, `UNKNOWN_USER`, `xpathString()`); `app-paths.ts` (`APP_PATHS`, `urlEndingWith()` for `toHaveURL`); `session.ts` (`LOGGED_OUT`); `login-network.ts` (`watchLoginRequest()`); `app-texts.ts` (`APP_TEXTS`: texts of the shared list, delete dialog and toasts); add `<area>-texts.ts` (expected texts), `<area>-network.ts` (waits, request checks, mocks) per area |
 | Timeouts | `src/config/timeouts.ts` (`TIMEOUT.page`, `.response`, `.toast`, `.noRequest`, `.test`, `.slowTest`, `.lock`) |
@@ -39,8 +39,8 @@ listedItem(name: string): Locator {
 - Never `getByText`, `getByRole({ name })`, `getByLabel`, `hasText` for locating (assertions may use texts).
 - Generated ids (e.g. `:r21:`) change on every render: never use them.
 - One page object per page; dialogs as components. No `expect` inside page objects.
-- OrangeHRM field messages ("Required" ...): `BasePage.fieldMessage('<input name>')` (the field's
-  `.oxd-input-group__message`); "no message" = `toHaveCount(0)` on it.
+- OrangeHRM field messages ("Required" ...): `BasePage.messageUnder(<input locator>)` (the message of the field's
+  nearest input group); "no message" = `toHaveCount(0)` on it.
 - A panel that stays open can duplicate names: scope locators to the part of the page they belong to.
 
 ## Fixtures and data
@@ -53,10 +53,10 @@ listedItem(name: string): Locator {
 
 | `appToast` | the success, info and error toasts (`successTitle`, `successMessage`, `infoTitle`, `infoMessage`, `errorTitle`, `errorMessage`); check right after the action, they close by themselves |
 | `confirmDialog` | the "Are you Sure?" dialog (`title`, `text`, `cancelButton`, `confirmButton`) |
-| `addEmployeePage`, `employeeListPage`, `employeeProfilePage` | PIM pages (`addEmployee(first, last, id)`, `showLoginDetails()`, `messageUnder(input)` for a field's own message, `searchByName()`, `searchByEmployeeId()`, `typeNameForHints()` + `nameHints`, `resetButton`, `pageButtons`, `employeeRow(firstName)`, `idCell/nameCell/lastNameCell(row)`, `rowCheckbox(row)`, `deleteSelectedButton`, `deleteButton(row)`, profile `saveButton`, `notFoundMessage`) |
+| `addEmployeePage`, `employeeListPage`, `employeeProfilePage` | PIM pages (`addEmployee({ firstName, lastName, employeeId })`, `showLoginDetails()`, `searchByName()`, `searchByEmployeeId()`, `typeNameForHints()` + `nameHints`, `resetButton`, `pageButtons`, `employeeRow(firstName)`, `idCell/nameCell/lastNameCell(row)`, `rowCheckbox(row)`, `deleteSelectedButton`, `deleteButton(row)`, profile `saveButton`, `notFoundMessage`) |
 | `employeeFirstName` | a unique `QA-` first name for an employee the test adds; every employee with it is deleted after the test through the API (`deleteQaEmployees()` in `helpers/pim-api.ts`, which throws if one is left) |
 | `ownEmployee` | a new PIM employee (`firstName` = `employeeFirstName`, `lastName` "QA-Employee", own `employeeId`, `empNumber`), added through Add Employee with its own fixture timeout; a refused Save fails with the field messages; a Save with no answer in 30 s fails only after the server's answer to the save (so the teardown can delete a slow save) |
-| `systemUsersPage`, `addUserPage` | Admin > User Management (`searchByUsername()`, `userRow(username)`, `roleCell/employeeNameCell/statusCell(row)`, `deleteButton(row)` by its trash icon (Delete comes before Edit here); `addEssUser({ employeeFirstName, username, password })` picks role ESS, the employee's hint and Enabled, `employeeHint(firstName)`, `fieldMessages`) |
+| `systemUsersPage`, `addUserPage` | Admin > User Management (`searchByUsername()`, `userRow(username)`, `roleCell/employeeNameCell/statusCell(row)`, `deleteButton(row)` (from `ListPage`); `addEssUser({ employeeFirstName, username, password })` picks role ESS, the employee's hint and Enabled, `employeeHint(firstName)`, `fieldMessages`) |
 | `ownUsername` | a unique `QA-` username for a system user the test adds; every user with it is deleted after the test through the API (`deleteQaUsers()` in `helpers/admin-api.ts`), always before the employee (depends on `employeeFirstName`). Its teardown blocks a user save the page has not sent yet and waits for one already sent, so a test that saves the user itself (TC-ADM-001) leaves nothing |
 | `ownSystemUser` | a new ESS user (`username` = `ownUsername`, Enabled) for an `ownEmployee`, added through Add User with `testPassword()` (made up per run, never printed); own fixture timeout; refused / no-answer handling as `ownEmployee`. Never edit or delete the main test user (`env.username`, the shared "Admin") |
 

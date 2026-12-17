@@ -1,13 +1,24 @@
 name: Main gate
 
-# Runs after every merge into main: the UI tests in Chromium. Known bugs are excluded here and reported by
-# the "Known bugs" workflow instead.
+# Runs after every merge into main: the UI tests in Chromium, then the known-bug tests (not blocking).
 on:
   push:
     branches: [main]
 
 permissions:
   contents: read
+
+# The tests share real accounts on the test environment, so every workflow that runs them waits for the previous
+# one. GitHub keeps only one waiting run per group (a newer one cancels it), so both jobs are in this one run.
+concurrency:
+  group: ui-tests
+  cancel-in-progress: false
+
+env:
+  FE_BASE_URL: ${{ vars.FE_BASE_URL }}
+  LOGIN_PATH: ${{ vars.LOGIN_PATH }}
+  TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+  TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
 
 jobs:
   tests:
@@ -18,15 +29,6 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
       options: --user 1001
-    concurrency:
-      group: ui-tests
-      cancel-in-progress: false
-    env:
-      TEST_ENV: dev
-      FE_BASE_URL: ${{ vars.FE_BASE_URL }}
-      LOGIN_PATH: ${{ vars.LOGIN_PATH }}
-      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
-      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache@v6
@@ -66,3 +68,43 @@ jobs:
         env:
           REPORT_URL: ${{ steps.report-upload.outputs.artifact-url }}
         run: node scripts/run-summary.mjs
+
+  # The tests tagged @known-bug check the CORRECT behaviour of bugs that are not fixed yet, so this job is red while
+  # a bug exists. continue-on-error keeps the run green: it stays visible without blocking. A test that passes now
+  # means its bug is fixed: remove the tag. By hand: the "Known bugs" workflow.
+  known-bugs:
+    name: Main gate / known bugs (not blocking)
+    needs: tests
+    if: ${{ !cancelled() }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - name: The app is up
+        id: health
+        run: node scripts/wait-for-app.ts
+      - name: Run the known-bug tests (no retries, they fail the same way every time)
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: run-results/known-bugs.json
+        run: >
+          npx playwright test --project=e2e-chromium --grep "@known-bug" --retries=0 --reporter=list,json
+          --pass-with-no-tests
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
+        with:
+          name: known-bugs-report
+          path: run-results/
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Summary
+        if: ${{ !cancelled() && steps.health.outcome == 'success' }}
+        run: node scripts/known-bugs-summary.mjs run-results/known-bugs.json

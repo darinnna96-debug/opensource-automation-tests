@@ -1,7 +1,7 @@
 # Where we left off (2026-12-17)
 
-A new UI-only project with the same structure and QA skills as Darina's earlier Playwright suite. App under test:
-OrangeHRM public demo (`.claude/qa-project-context.md` "Project"). Login page locators set; nothing explored yet.
+UI test suite for the OrangeHRM 5.9.1 public demo (`.claude/qa-project-context.md` "Project"). Playwright +
+TypeScript, 3 browsers, CI on GitHub Actions (variables and secrets set by Darina).
 
 ## The workflow (skills in `.claude/skills/`)
 
@@ -10,32 +10,38 @@ OrangeHRM public demo (`.claude/qa-project-context.md` "Project"). Login page lo
 3. `/write-ui-tests <feature> <TC ids>` -> `tests/e2e/<area>/`
 4. `/review-tests <feature> <TC ids>` -> `review-tests/reviews/<feature>-<date>.md`
 5. `/report-bug` -> `bug-reports.md`
+6. `/test-report [ci [<run-id>]]` -> `test-report/reports/<date>.md`
+
+## Where each feature stands
+
+| Feature | Explored | Cases | Automated | Blocked |
+|---|---|---|---|---|
+| Login (and logout) | yes (not: session expiry) | TC-LOG-001..029 | 23 of 29: every Ready case | 6 (Q-2, 3, 4, 6, 8, 11) |
+| PIM | yes | TC-PIM-001..028 | 25 of 28: every Ready case | 3 (Q-1, 4, 5) |
+| Admin > User Management | yes (saving a user confirmed by the tests) | TC-ADM-001..023 | 4 of 23: P0 only | 2 (Q-4, 8) |
+
+The questions are in each feature's exploration and test-case documents.
 
 ## Next steps
 
-1. Done: app chosen (OrangeHRM demo), "Project" and "Test accounts" filled in, `LoginPage` locators set.
-2. Darina: `cp .env.example .env` and fill in the demo username/password shown on the login page (Claude never
-   reads `.env`).
-3. `npm install`, `npx playwright install --with-deps`.
-4. `/explore-feature login` -> replace the starter "logged in" signal in `tests/e2e/auth.setup.ts` (the URL after
-   login or an element only a logged-in user sees).
-5. Darina: `npx playwright test --project=setup` (saves the session that Claude and the tests use).
-6. First feature: `/explore-feature <feature>`.
-7. Add the area codes of the app (its main-menu modules, seen after login) to `.claude/skills/design-test-cases/references/test-case-template.md`.
-8. GitHub: repository variables `FE_BASE_URL` = `https://opensource-demo.orangehrmlive.com`, `LOGIN_PATH` =
-   `/web/index.php/auth/login`; secrets `TEST_USER_EMAIL` (the username), `TEST_USER_PASSWORD`.
+1. Admin > User Management P1 (9 cases), then P2 (8): `/write-ui-tests admin-user-management <TC ids>`, then
+   `/review-tests`.
+2. The Blocked cases once the questions are answered (they are open with no dev team: the demo is public).
+3. A new feature: `/explore-feature <feature>` (area codes are in `design-test-cases/references/test-case-template.md`).
+4. Nightly runs by hand; turn on its schedule in `.github/workflows/nightly.yml` when the suite stays stable.
 
 ## Waiting for the dev team
 
-Nothing yet.
+- BUG-01, BUG-02 (PIM), BUG-03 (Admin) in `bug-reports.md`: Low, waiting for confirmation.
+- There is no dev team contact for the public demo; reporting upstream is Darina's decision.
 
 ## Moving to another computer
 
-Everything is in Git except `.env` (copy it by hand, never commit it) and the saved session (run the setup again).
-Claude's memory: copy `.claude/memory/*.md` (without README.md) to
+Everything is in Git except `.env` (copy it by hand, never commit it) and the saved session (run
+`npx playwright test --project=setup` again). Claude's memory: copy `.claude/memory/*.md` (without README.md) to
 `C:\Users\<you>\.claude\projects\D--opensource-automation-tests\memory\` (see `.claude/memory/README.md`).
 
 ## Rules that always apply
 
 See `CLAUDE.md`: no commits or pushes by Claude, never read `.env`, no visible-text locators, assert in the UI, no
-test data left, a failing test may be a bug.
+test data left (`npm run check:data`), a failing test may be a bug.

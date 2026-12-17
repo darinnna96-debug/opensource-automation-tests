@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { BasePage } from './base-page';
 
 // An employee's profile, Personal Details tab (explorations/pim.md "Employee profile").

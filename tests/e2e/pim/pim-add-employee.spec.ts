@@ -20,7 +20,11 @@ test.describe('Add an employee', { tag: '@standard' }, () => {
     await addEmployeePage.open();
     await expect(addEmployeePage.title).toHaveText(PIM_TEXTS.addEmployeeTitle);
 
-    await addEmployeePage.addEmployee(employeeFirstName, QA_EMPLOYEE_LAST_NAME, uniqueEmployeeId());
+    await addEmployeePage.addEmployee({
+      firstName: employeeFirstName,
+      lastName: QA_EMPLOYEE_LAST_NAME,
+      employeeId: uniqueEmployeeId(),
+    });
 
     await expect(page).toHaveURL(employeeProfileUrl, { timeout: TIMEOUT.page });
     await expect(employeeProfilePage.nameHeader).toHaveText(

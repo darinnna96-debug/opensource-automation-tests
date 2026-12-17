@@ -100,7 +100,12 @@ export const test = base.extend<UiFixtures>({
           savedUrl: employeeProfileUrl,
           fieldMessages: addEmployeePage.fieldMessages,
         },
-        () => addEmployeePage.addEmployee(employeeFirstName, QA_EMPLOYEE_LAST_NAME, employeeId),
+        () =>
+          addEmployeePage.addEmployee({
+            firstName: employeeFirstName,
+            lastName: QA_EMPLOYEE_LAST_NAME,
+            employeeId,
+          }),
       );
       const empNumber = Number(employeeProfileUrl.exec(page.url())?.[1]);
       await use({

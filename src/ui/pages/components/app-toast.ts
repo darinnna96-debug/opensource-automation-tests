@@ -1,4 +1,4 @@
-import { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 // The toasts at the bottom left after an action; they close by themselves after a few seconds, so check them
 // right after the action (explorations/pim.md "Toasts").

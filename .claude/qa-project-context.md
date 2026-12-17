@@ -2,54 +2,35 @@
 
 ## Current status (short; update after every finished task, details go to the status log below)
 
-- App under test: OrangeHRM OS 5.9.1 public demo (see "Project"). Login page checked live (fields, classes);
-  not logged in yet. To do by Darina: `.env` and the GitHub variables/secrets (README "CI").
-- Login explored (`explorations/login.md`): logged out, wrong login, logged-in landing and user menu, logout and
-  Back after logout, return to the first page after login (Q-5, Q-7 answered; new Q-12). Not explored: session
-  expiry. Saved session works; `auth.setup.ts` waits for the dashboard. TC-LOG-022, 023, 024 automated
-  (`tests/e2e/login/login-session.spec.ts`, own login each; 82/82 with the whole suite on 3 browsers): 23 of 29
-  covered, all P0 and Ready P1 automated, 6 still Blocked. Reviewed (`reviews/login-2026-12-17-5.md`): both
-  findings fixed (TC-LOG-023 reloads after Back, step 4 in the case; `TIMEOUT.slowTest`), 3 passed per browser.
-  Open questions Q-1..Q-6 in the exploration document. Area codes for the 12 modules are in the test-case template.
-  Login test cases approved (`test-cases/login.md`, TC-LOG-001..029, 9 Blocked). P0 automated: TC-LOG-008, 014, 016
-  in `tests/e2e/login/`, reviewed and all 5 findings fixed (`reviews/login-2026-12-17.md`). P1 automated too:
-  TC-LOG-001, 002, 003, 007, 009, 015, 017, 018, 019 (17 login tests incl. setup, pass on 3 browsers).
-  P1 reviewed: Approve, no findings (`reviews/login-2026-12-17-2.md`). Readability helpers added (`LOGGED_OUT`,
-  `UNKNOWN_USER`, `watchLoginRequest`); test-title style kept as is. Review 3: all 4 findings fixed (setup now has
-  `TIMEOUT.test`). P2 automated too: TC-LOG-004, 005, 006, 010, 011, 020, 028, 029 (new `login-page.spec.ts`
-  `@standard`); 20 of 29 cases covered, the other 9 Blocked. P2 reviewed: Approve, both Low findings fixed
-  (`reviews/login-2026-12-17-4.md`). Test summary on the CI run page (`scripts/run-summary.mjs`,
-  `npm run report:summary`). CI green after the push of `d2554e6`: Main gate 25/25, Nightly 73/73, Known bugs ok
-  (the summary table itself is shown only to signed-in users; not checked by Claude). `/test-report` skill added
-  (step 6), reviewed twice (10 + 9 findings fixed), report layout: 1. the run's data, 2. analysis, 3. cases and
-  bugs. Newest report: `test-report/reports/2026-12-17-3.md` (CI Main gate #2: passed, 24/24 on Chromium in 25 s,
-  nothing to act on; every Ready case automated, 9 Blocked).
-- PIM explored (`explorations/pim.md`): Employee List (filters, sort, pages), Add Employee rules and messages, one
-  `QA-` employee created, edited and deleted (clean). BUG-01 (stale count after a too-long Id search) and BUG-02
-  (500 on `/empNumber/abc`) added to `bug-reports.md` (Low, waiting for confirmation); Q-1..Q-3 in the exploration
-  document. PIM test cases designed (`test-cases/pim.md`, TC-PIM-001..028: P0 3, P1 13, P2 12, all UI; 3 Blocked
-  by Q-1, Q-4, Q-5), approved. P0 automated: TC-PIM-001 (`pim/pim-add-employee.spec.ts`), 006
-  (`pim/pim-employee-list.spec.ts`, `ownEmployee` fixture), 020 (3 PIM pages in `login/login-access.spec.ts`);
-  pass on 3 browsers. Reviewed (`reviews/pim-2026-12-17.md`), all 5 findings fixed. P1 automated (13 cases:
-  `pim-employee-list`, new `pim-employee-profile` and `pim-add-employee-validation` specs); PIM 16/28 cases, 15
-  tests pass on 3 browsers, no `QA-` employee left. P1 reviewed (`reviews/pim-2026-12-17-2.md`), all 4 findings
-  fixed. P2 automated (9 cases): PIM 25/28 covered, the other 3 Blocked; 24 PIM tests pass on 3 browsers. One
-  `QA-` employee was left by a slow `ownEmployee` save (deleted); `ownEmployee` now waits for the save's answer
-  before failing. P2 reviewed (`reviews/pim-2026-12-17-3.md`), all 3 findings fixed; 3 browsers 25/25,
-  clean. Committed (`3e18591`). Next: TC-PIM-022, 023, 025 after the dev team's answers (Q-1, Q-5, Q-4).
-- Admin > User Management explored (`explorations/admin-user-management.md`, read-only: nothing saved, no password typed):
-  list filters and sort, Add User checks, own user protections, logged-out view. BUG-03 added to `bug-reports.md`
-  (spaces-only username search: stale count, like BUG-01; Low, waiting), Q-1..Q-7. Saving a `QA-` user not
-  explored (needs a password): Darina decided the tests confirm it on their first run (texts not seen here are
-  marked in the cases). Test cases designed (`test-cases/admin-user-management.md`, TC-ADM-001..023: P0 4, P1 9, P2 10, all
-  UI; 2 Blocked by Q-4, Q-8; save-flow steps marked "(first run)"), approved. P0 automated: TC-ADM-001, 002, 005
-  (new `admin/admin-user-management.spec.ts`, `ownSystemUser` fixture), 021 (3 paths in `login/login-access.spec.ts`); pass
-  on 3 browsers, the first run confirmed Save -> list, the delete dialog and toast; no `QA-` user or employee left.
-  P0 reviewed (`reviews/admin-user-management-2026-12-17.md`): all 4 findings fixed (the `ownUsername` teardown blocks an
-  unsent user save and waits for a sent one); 3 browsers pass, clean. Ready to commit.
+- App: OrangeHRM OS 5.9.1 public demo (see "Project"). `.env`, the GitHub variables and secrets are set; the saved
+  session works (`auth.setup.ts` waits for the dashboard). 61 tests per browser pass on Chromium, Firefox, WebKit.
+- Login (`explorations/login.md`, `test-cases/login.md`): 23 of 29 cases automated, every Ready one; 6 Blocked
+  (Q-2, 3, 4, 6, 8, 11). Not explored: session expiry. Reviewed 5 times, all findings fixed.
+- PIM (`explorations/pim.md`, `test-cases/pim.md`): 25 of 28 automated, every Ready one; TC-PIM-022, 023, 025
+  Blocked (Q-1, Q-5, Q-4). BUG-01, BUG-02 in `bug-reports.md` (Low, waiting). Reviewed 3 times, all fixed.
+- Admin > User Management (`explorations/admin-user-management.md`, `test-cases/admin-user-management.md`):
+  P0 automated and reviewed (TC-ADM-001, 002, 005, 021), 4 of 23; next: P1 (9 cases), then P2 (8); 2 Blocked
+  (Q-4, Q-8). BUG-03 in `bug-reports.md` (Low, waiting).
+- Code: readability checks of tests, fixtures, helpers and page objects done (shared `APP_TEXTS`, `ListPage`,
+  `BasePage.messageUnder()`); whole-repo check done (CI, Docker, scripts, docs).
+- Clean-up check: `npm run check:data` (no `QA-` user, no `QA-Employee` employee); Nightly runs it too.
+- CI: PR gate, Main gate (with the known-bug job, not blocking), Nightly by hand, Known bugs by hand. Newest test
+  report: `test-report/reports/2026-12-17-3.md`.
+- Last commit by Darina: `6529741`; the page-object and whole-repo fixes are not committed yet.
 
 ## Status log (newest first)
 
+- 2026-12-17: whole-repo check (CI, Docker, scripts, config, docs; 10 findings, all fixed): the known-bug tests
+  run as a not-blocking job of the Main gate (one queued run per push: GitHub cancels an older waiting run of the
+  same concurrency group), Known bugs workflow by hand only, results in `run-results/`; new
+  `npm run check:data` (`scripts/check-test-data.mjs`), also a Nightly step; `TEST_ENV` removed (nothing read
+  it), `loginPath` falls back to the real path; `AUTH_FILE` in `session.ts`; 8 files formatted,
+  `npm run format:check` in the PR gate; MCP console logs no longer in Git; HANDOFF, this status, the memory copy,
+  README and GETTING-STARTED brought up to date.
+- 2026-12-17: page objects readability check (7 findings, all fixed; `tabTo()` kept, TC-LOG-025 needs it): new
+  `ListPage` base for Employee List and System Users (filter, Search, count, rows, cells, Delete by trash icon in
+  both); `BasePage.messageUnder(input)` is the one way to find a field message (`fieldMessage()` removed);
+  `employeeRow()` names its column; `addEmployee({ ... })`; `import type` in all pages.
 - 2026-12-17: code readability check of fixtures, helpers, utils and all specs (7 findings, all fixed): one
   `saveForm()` helper for the ownEmployee / ownSystemUser save; `env.username` / `env.password` (was userEmail /
   userPassword; the env vars are unchanged) and `hasCredentials`; shared list, dialog and toast texts moved to
@@ -287,15 +268,16 @@
 
 - Every item a test creates is named `QA-...` (`uniqueName()` in `src/ui/helpers/test-data.ts`) and deleted after
   the test (fixture or `finally`).
-- Clean-up check (how to confirm the accounts are clean after a run): <none yet - check by hand in the app; add a
-  script `npm run check:data` when the app allows it, and enable its step in `.github/workflows/nightly.yml`>.
+- Clean-up check: `npm run check:data` (`scripts/check-test-data.mjs`, read-only with the saved session): no
+  system user named `QA-...` and no employee with the last name `QA-Employee`; exits 1 otherwise. Nightly runs it
+  after the tests. Other demo users may use the `QA-` prefix too: check the names before deleting anything.
   PIM, used in exploration: `GET /web/index.php/api/v2/pim/employees?nameOrId=QA-&includeEmployees=currentAndPast`
   with the saved session must return `meta.total` 0 for our own `QA-` prefixes (other demo users may use `QA` too).
 
 ## CI and tags
 
 - Risk tags on every top-level describe: `@critical`, `@standard`, `@slow`. `@known-bug` only for dev-confirmed bugs.
-- Workflows: PR gate, Main gate, Nightly (by hand), Known bugs (not blocking). See README.
+- Workflows: PR gate, Main gate (+ known-bug job, not blocking), Nightly (by hand), Known bugs (by hand). See README.
 
 ## Flakiness
 

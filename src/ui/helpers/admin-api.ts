@@ -14,14 +14,18 @@ export async function deleteQaUsers(request: APIRequestContext, username: string
   if (ids.length === 0) return 0;
 
   const deleted = await request.delete(APP_PATHS.usersApi, { data: { ids } });
-  if (!deleted.ok()) throw new Error(`Deleting users ${ids.join(', ')} failed: ${deleted.status()}`);
+  if (!deleted.ok())
+    throw new Error(`Deleting users ${ids.join(', ')} failed: ${deleted.status()}`);
   const left = await findUsersByUsername(request, username);
   if (left.length > 0) throw new Error(`Users ${left.join(', ')} still exist after the delete`);
   return ids.length;
 }
 
 // The ids of the users with exactly this username (the search ignores letter case).
-async function findUsersByUsername(request: APIRequestContext, username: string): Promise<number[]> {
+async function findUsersByUsername(
+  request: APIRequestContext,
+  username: string,
+): Promise<number[]> {
   const search = await request.get(APP_PATHS.usersApi, { params: { username, limit: 50 } });
   if (!search.ok()) throw new Error(`User search for "${username}" failed: ${search.status()}`);
   const { data } = (await search.json()) as { data?: UserSummary[] };
