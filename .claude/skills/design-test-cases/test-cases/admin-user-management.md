@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17   Based on: explorations/admin-user-management.md (2026-12-17), explorations/pim.md (texts of the shared
   components, marked "PIM"), bug-reports.md (BUG-03), .claude/qa-project-context.md; no product specification
-- Status: approved by Darina 2026-12-17; P0 automated
+- Status: approved by Darina 2026-12-17; P0 automated, P1 automated 2026-12-18
 
 ## Summary
 | | P0 | P1 | P2 | Total |
@@ -10,7 +10,7 @@
 | UI | 4 | 9 | 10 | 23 |
 | Manual | 0 | 0 | 0 | 0 |
 
-Covered: 4 (all P0)   Partly: 0   Missing: 19   Blocked: 2 (TC-ADM-022, 023)
+Covered: 13 (all P0 and P1)   Partly: 0   Missing: 10   Blocked: 2 (TC-ADM-022, 023)
 
 Save flow, decided by Darina 2026-12-17: creating, editing and deleting a user was not explored (it needs a
 password). Those cases expect only what was seen; steps whose result was seen only in PIM (same components) or not
@@ -43,7 +43,7 @@ TC-PIM-017, 018, 019), changing the own user's role or status (Q-7), the other A
 | R-17 | Edit User shows the user's role, employee, status and username; "Change Password ?" ticked adds Password and Confirm Password, unticked removes them | seen #18, #19 |
 | R-18 | Logged out, the Admin pages (`viewAdminModule`, the list, Add User, Edit User) go to `/web/index.php/auth/login` | seen #27 |
 | R-19 | Add User with role, picked employee, status, username and matching passwords saves a user that the list then shows | first run 2026-12-17 (TC-ADM-001, 3 browsers: Save goes to the list) |
-| R-20 | Saving an edited user shows toast "Success" / "Successfully Updated" and the list shows the new value | PIM #32 (same component), first run |
+| R-20 | Saving an edited user shows toast "Success" / "Successfully Updated" and the list shows the new value | PIM #32 (same component); confirmed by the first run of TC-ADM-004 (3 browsers) |
 | R-21 | Delete asks "Are you Sure?" / "The selected record will be permanently deleted. Are you sure you want to continue?"; "No, Cancel" deletes nothing; "Yes, Delete" shows "Success" / "Successfully Deleted" | PIM #17, #34; "Yes, Delete" part confirmed by the first run of TC-ADM-002 (3 browsers) |
 | R-22 | An unknown user id in the Edit User URL: what the user sees | open (Q-4) |
 | R-23 | After a username search the count matches the table (broken by a username of only spaces) | bug BUG-03; expected result open (Q-8) |
@@ -86,22 +86,22 @@ TC-PIM-017, 018, 019), changing the own user's role or status (Q-7), the other A
 |---|---|---|---|---|---|---|
 | R-19, R-6 | TC-ADM-001 | Add an ESS user for an own employee, find it in the list | Happy path | P0 | UI | covered: `admin/admin-user-management.spec.ts` |
 | R-21, INV-4 | TC-ADM-002 | Delete an own user, gone from the search | Happy path, State | P0 | UI | covered: `admin/admin-user-management.spec.ts` |
-| R-21 | TC-ADM-003 | Cancel the delete, the user stays | Negative | P1 | UI | missing |
-| R-17, R-20 | TC-ADM-004 | Disable an own user, the list shows "Disabled" after a reload | Happy path, State | P1 | UI | missing |
+| R-21 | TC-ADM-003 | Cancel the delete, the user stays | Negative | P1 | UI | covered: `admin/admin-user-management.spec.ts` |
+| R-17, R-20 | TC-ADM-004 | Disable an own user, the list shows "Disabled" after a reload | Happy path, State | P1 | UI | covered: `admin/admin-user-management.spec.ts` |
 | R-10, INV-1 | TC-ADM-005 | Delete the logged-in user is refused | Permissions | P0 | UI | covered: `admin/admin-user-management.spec.ts` |
-| R-2 | TC-ADM-006 | Find an own user by username in other letter case | Happy path | P1 | UI | missing |
+| R-2 | TC-ADM-006 | Find an own user by username in other letter case | Happy path | P1 | UI | covered: `admin/admin-user-search.spec.ts` |
 | R-3 | TC-ADM-007 | Part of a username finds nothing | Negative | P2 | UI | missing |
-| R-4 | TC-ADM-008 | Filter by role Admin | Happy path | P1 | UI | missing |
+| R-4 | TC-ADM-008 | Filter by role Admin | Happy path | P1 | UI | covered: `admin/admin-user-search.spec.ts` |
 | R-5 | TC-ADM-009 | Employee Name typed, not picked | Negative | P2 | UI | missing |
-| R-6 | TC-ADM-010 | Filter by a picked own employee | Happy path | P1 | UI | missing |
+| R-6 | TC-ADM-010 | Filter by a picked own employee | Happy path | P1 | UI | covered: `admin/admin-user-search.spec.ts` |
 | R-7, INV-2 | TC-ADM-011 | Reset the filters | State | P2 | UI | missing |
 | R-8 | TC-ADM-012 | Sort by Username descending | Happy path | P2 | UI | missing |
 | R-9, INV-1 | TC-ADM-013 | Select all leaves out the logged-in user | Permissions | P2 | UI | missing |
-| R-11 | TC-ADM-014 | Save the empty Add User form | Negative | P1 | UI | missing |
-| R-12 | TC-ADM-015 | Username 4 / 5 / 40 / 41 characters | Boundary | P1 | UI | missing |
+| R-11 | TC-ADM-014 | Save the empty Add User form | Negative | P1 | UI | covered: `admin/admin-add-user-validation.spec.ts` |
+| R-12 | TC-ADM-015 | Username 4 / 5 / 40 / 41 characters | Boundary | P1 | UI | covered: `admin/admin-add-user-validation.spec.ts` |
 | R-13 | TC-ADM-016 | Username of only spaces | Boundary | P2 | UI | missing |
-| R-14 | TC-ADM-017 | Taken username in other case and with spaces | Negative | P1 | UI | missing |
-| R-15 | TC-ADM-018 | Employee Name without a hint | Negative | P1 | UI | missing |
+| R-14 | TC-ADM-017 | Taken username in other case and with spaces | Negative | P1 | UI | covered: `admin/admin-add-user-validation.spec.ts` |
+| R-15 | TC-ADM-018 | Employee Name without a hint | Negative | P1 | UI | covered: `admin/admin-add-user-validation.spec.ts` |
 | R-16 | TC-ADM-019 | Cancel Add User | Negative, State | P2 | UI | missing |
 | R-17 | TC-ADM-020 | Change Password shows and hides the password fields | State | P2 | UI | missing |
 | R-18 | TC-ADM-021 | Logged out: Admin module, Add User, Edit User | Permissions | P0 | UI | covered: `login/login-access.spec.ts` (with TC-LOG-016) |
@@ -148,7 +148,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P0   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-19 (first run), R-6 (seen #5, #23)
 - Status: Ready ((first run) steps confirmed by the first run 2026-12-17, 3 browsers)
-- Existing test: covered: `tests/e2e/admin/admin-user-management.spec.ts` "Admin adds a system user for an employee and finds
+- Existing test: covered: `tests/e2e/admin/admin-user-management.spec.ts` "Admin adds a system user for an employee and
+  finds
   it in the list"
 - Preconditions: own employee exists (see "Own system user" 1); on `/web/index.php/admin/saveSystemUser`.
 - Test data: User Role "ESS", the own employee, Status "Enabled", Username `uniqueName()`, a test password in both
@@ -172,7 +173,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P0   Level: UI   Category: Happy path, State   Tag: @standard
 - Rule: R-21, INV-4 (PIM #17, #34; first run)
 - Status: Ready ((first run) steps confirmed by the first run 2026-12-17, 3 browsers)
-- Existing test: covered: `tests/e2e/admin/admin-user-management.spec.ts` "Admin deletes a system user and it is gone from
+- Existing test: covered: `tests/e2e/admin/admin-user-management.spec.ts` "Admin deletes a system user and it is gone
+  from
   the list"
 - Preconditions: own system user exists; on the System Users list, searched by its username ("(1) Record Found").
 - Test data: the own user's username
@@ -189,8 +191,9 @@ and use one fresh value at a time, as in PIM.
 ### TC-ADM-003 - Admin cancels deleting a system user and it stays in the list
 - Priority: P1   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-21 (PIM #17; first run)
-- Status: Ready (first run)
-- Existing test: missing
+- Status: Ready ((first run) step confirmed by the first run 2026-12-18, 3 browsers)
+- Existing test: covered: `tests/e2e/admin/admin-user-management.spec.ts` "Admin cancels deleting a system user and it
+  stays in the list"
 - Preconditions: as TC-ADM-002.
 - Test data: the own user's username
 
@@ -204,8 +207,9 @@ and use one fresh value at a time, as in PIM.
 ### TC-ADM-004 - Admin disables a system user and the list shows it as disabled
 - Priority: P1   Level: UI   Category: Happy path, State   Tag: @standard
 - Rule: R-17 (seen #18), R-20 (PIM #32; first run)
-- Status: Ready (first run)
-- Existing test: missing
+- Status: Ready ((first run) step confirmed by the first run 2026-12-18, 3 browsers)
+- Existing test: covered: `tests/e2e/admin/admin-user-management.spec.ts` "Admin disables a system user and the list
+  shows it as disabled"
 - Preconditions: own system user exists (Enabled); on the list, searched by its username.
 - Test data: Status "Disabled"
 
@@ -244,7 +248,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-2 (seen #3)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-user-search.spec.ts` "Admin finds a system user by the username in
+  other letter case"
 - Preconditions: own system user exists; on the list.
 - Test data: the own username in lower case (e.g. "qa-mxrq3dh5hxlly")
 
@@ -273,7 +278,7 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-4 (seen #6)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-user-search.spec.ts` "Admin filters the list by the Admin role"
 - Preconditions: on the list.
 - Test data: User Role "Admin"
 
@@ -304,7 +309,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Happy path   Tag: @standard
 - Rule: R-6 (seen #5, #23)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-user-search.spec.ts` "Admin finds the system users of a picked
+  employee"
 - Preconditions: own system user exists; on the list.
 - Test data: the own employee's First Name
 
@@ -374,7 +380,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-11 (seen #14)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-add-user-validation.spec.ts` "Admin cannot add a system user with an
+  empty form"
 - Preconditions: on `/web/index.php/admin/saveSystemUser`.
 - Test data: none
 
@@ -394,7 +401,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Boundary   Tag: @standard
 - Rule: R-12 (seen #15)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-add-user-validation.spec.ts` "Admin cannot add a system user with a
+  username shorter than 5 or longer than 40 characters"
 - Preconditions: on Add User.
 - Test data: "QA-a" (4), "QA-ab" (5), "QA-" + 37 x "a" (40), "QA-" + 38 x "a" (41)
 
@@ -424,7 +432,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-14 (seen #16)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-add-user-validation.spec.ts` "Admin cannot add a system user with a
+  taken username in any letter case"
 - Preconditions: on Add User.
 - Test data: "Admin", "admin", " Admin " (the main test user's username, which always exists)
 
@@ -440,7 +449,8 @@ and use one fresh value at a time, as in PIM.
 - Priority: P1   Level: UI   Category: Negative   Tag: @standard
 - Rule: R-15 (seen #17)
 - Status: Ready
-- Existing test: missing
+- Existing test: covered: `tests/e2e/admin/admin-add-user-validation.spec.ts` "Admin cannot add a system user for an
+  employee name that is not picked from the hints"
 - Preconditions: on Add User.
 - Test data: Employee Name `uniqueName()` (matches no employee)
 

@@ -1,4 +1,4 @@
-// System Users: add and delete the test's own user, and the own login cannot be deleted (TC-ADM-001, 002, 005).
+// System Users: add, delete and disable the test's own user; the own login cannot be deleted (TC-ADM-001 to 005).
 import { test, expect } from '@ui/fixtures/ui-fixtures';
 import { env } from '@config/env';
 import { TIMEOUT } from '@config/timeouts';
@@ -6,6 +6,7 @@ import { ADMIN_TEXTS } from '@ui/helpers/admin-texts';
 import { APP_TEXTS } from '@ui/helpers/app-texts';
 import { APP_PATHS, urlEndingWith } from '@ui/helpers/app-paths';
 import { testPassword } from '@ui/helpers/test-data';
+import { STATUS_OPTION } from '@ui/pages/user-form-page';
 
 test.describe('System Users', { tag: '@standard' }, () => {
   // Up to 4 slow page loads per test (form, list, search, reload); the own data fixtures have their own time.
@@ -72,6 +73,75 @@ test.describe('System Users', { tag: '@standard' }, () => {
     await expect(systemUsersPage.recordCount).toHaveText(APP_TEXTS.noRecordsFound, {
       timeout: TIMEOUT.response,
     });
+  });
+
+  // TC-ADM-003: "No, Cancel" closes the dialog and deletes nothing, also after a reload.
+  test('Admin cancels deleting a system user and it stays in the list', async ({
+    page,
+    ownSystemUser,
+    systemUsersPage,
+    confirmDialog,
+  }) => {
+    await systemUsersPage.open();
+    await systemUsersPage.searchByUsername(ownSystemUser.username);
+    await expect(systemUsersPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
+      timeout: TIMEOUT.response,
+    });
+
+    await systemUsersPage.deleteButton(systemUsersPage.userRow(ownSystemUser.username)).click();
+    await expect(confirmDialog.title).toHaveText(APP_TEXTS.deleteDialogTitle);
+    await confirmDialog.cancelButton.click();
+    await expect(confirmDialog.dialog).toHaveCount(0);
+
+    await page.reload();
+    await systemUsersPage.waitForRows();
+    await systemUsersPage.searchByUsername(ownSystemUser.username);
+    await expect(systemUsersPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
+      timeout: TIMEOUT.response,
+    });
+  });
+
+  // TC-ADM-004: only the test's own user, never "Admin" (the shared login).
+  test('Admin disables a system user and the list shows it as disabled', async ({
+    page,
+    ownSystemUser,
+    systemUsersPage,
+    editUserPage,
+    appToast,
+  }) => {
+    await systemUsersPage.open();
+    await systemUsersPage.searchByUsername(ownSystemUser.username);
+    await expect(systemUsersPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
+      timeout: TIMEOUT.response,
+    });
+
+    await systemUsersPage.editButton(systemUsersPage.userRow(ownSystemUser.username)).click();
+    await expect(editUserPage.title).toHaveText(ADMIN_TEXTS.editUserTitle, {
+      timeout: TIMEOUT.page,
+    });
+    // The form is filled after the page loads.
+    await expect(editUserPage.usernameInput).toHaveValue(ownSystemUser.username, {
+      timeout: TIMEOUT.response,
+    });
+    await expect(editUserPage.statusSelect).toHaveText(ADMIN_TEXTS.statusEnabled);
+
+    await editUserPage.pickStatus(STATUS_OPTION.disabled);
+    await editUserPage.saveButton.click();
+    await expect(appToast.successTitle).toHaveText(APP_TEXTS.toastSuccess, {
+      timeout: TIMEOUT.toast,
+    });
+    await expect(appToast.successMessage).toHaveText(APP_TEXTS.toastUpdated);
+
+    // Save goes back to the list by itself (a fresh load): wait for it instead of opening the list too.
+    await expect(page).toHaveURL(urlEndingWith(APP_PATHS.systemUsers), { timeout: TIMEOUT.page });
+    await systemUsersPage.waitForRows();
+    await systemUsersPage.searchByUsername(ownSystemUser.username);
+    await expect(systemUsersPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
+      timeout: TIMEOUT.response,
+    });
+    await expect(
+      systemUsersPage.statusCell(systemUsersPage.userRow(ownSystemUser.username)),
+    ).toHaveText(ADMIN_TEXTS.statusDisabled);
   });
 });
 

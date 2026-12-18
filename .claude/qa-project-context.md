@@ -2,23 +2,51 @@
 
 ## Current status (short; update after every finished task, details go to the status log below)
 
+Where the work stands and what comes next: read this first in a new session.
+
 - App: OrangeHRM OS 5.9.1 public demo (see "Project"). `.env`, the GitHub variables and secrets are set; the saved
-  session works (`auth.setup.ts` waits for the dashboard). 61 tests per browser pass on Chromium, Firefox, WebKit.
+  session works (`auth.setup.ts` waits for the dashboard). 70 tests per browser pass on Chromium, Firefox, WebKit.
 - Login (`explorations/login.md`, `test-cases/login.md`): 23 of 29 cases automated, every Ready one; 6 Blocked
   (Q-2, 3, 4, 6, 8, 11). Not explored: session expiry. Reviewed 5 times, all findings fixed.
 - PIM (`explorations/pim.md`, `test-cases/pim.md`): 25 of 28 automated, every Ready one; TC-PIM-022, 023, 025
   Blocked (Q-1, Q-5, Q-4). BUG-01, BUG-02 in `bug-reports.md` (Low, waiting). Reviewed 3 times, all fixed.
 - Admin > User Management (`explorations/admin-user-management.md`, `test-cases/admin-user-management.md`):
-  P0 automated and reviewed (TC-ADM-001, 002, 005, 021), 4 of 23; next: P1 (9 cases), then P2 (8); 2 Blocked
-  (Q-4, Q-8). BUG-03 in `bug-reports.md` (Low, waiting).
+  P0 and P1 automated and reviewed, 13 of 23 (review 2026-12-18: 3 findings, all fixed); next: P2 (8);
+  2 Blocked (Q-4, Q-8). BUG-03 in `bug-reports.md` (Low, waiting).
 - Code: readability checks of tests, fixtures, helpers and page objects done (shared `APP_TEXTS`, `ListPage`,
   `BasePage.messageUnder()`); whole-repo check done (CI, Docker, scripts, docs).
-- Clean-up check: `npm run check:data` (no `QA-` user, no `QA-Employee` employee); Nightly runs it too.
+- Clean-up check: `npm run check:data` (no user or `QA-Employee` employee named like `uniqueName()`; other demo
+  users' `QA-` names listed, not counted); Nightly runs it too.
 - CI: PR gate, Main gate (with the known-bug job, not blocking), Nightly by hand, Known bugs by hand. Newest test
   report: `test-report/reports/2026-12-17-3.md`.
-- Last commit by Darina: `6529741`; the page-object and whole-repo fixes are not committed yet.
+- Next: Admin P2 (TC-ADM-007, 009, 011, 012, 013, 016, 019, 020), then `/review-tests`; the Blocked cases once
+  answered (no dev team for the public demo: reporting upstream is Darina's decision); a new feature with
+  `/explore-feature`; turn on the Nightly schedule (`nightly.yml`) when the suite stays stable.
+- New computer: all in Git except `.env` (copy it by hand) and the saved session (`npx playwright test
+  --project=setup`); Claude's memory: `.claude/memory/README.md`.
+- Last commit by Darina: `d552389`; the Admin P1 tests, the `check:data` change and removing HANDOFF.md are not
+  committed yet.
 
 ## Status log (newest first)
+
+- 2026-12-18: `.claude/HANDOFF.md` removed (Darina's decision); its next steps and the new-computer note moved to
+  "Current status"; CLAUDE.md, README, .gitignore and the memory copy no longer mention it.
+
+- 2026-12-18: `check:data` counts only the tests' own names (`uniqueName()` format; `QA-Employee` employees with
+  such a first name); other `QA-` names are listed, not counted (another demo user made "QA-123" and failed the
+  check); warns when a list has more than it read. Rule tested on 5000 `uniqueName()` names; check clean.
+
+- 2026-12-18: `/review-tests admin-user-management` P1 (`reviews/admin-user-management-2026-12-18.md`): Approve
+  after fixes; all 9 failed on a wrong value. Fixed: TC-ADM-004 waits for the app's own move to the list after Save
+  (it raced with opening the list), `ROLE_OPTION` in `user-form-page.ts` used by `addEssUser`, search spec header.
+  Admin 3 browsers 37/37.
+
+- 2026-12-18: `/write-ui-tests admin-user-management` P1: TC-ADM-003, 004 (`admin-user-management.spec.ts`),
+  006, 008, 010 (new `admin-user-search.spec.ts`), 014, 015, 017, 018 (new `admin-add-user-validation.spec.ts`).
+  New `UserFormPage` (the form Add User and Edit User share), `EditUserPage`, the role and name filters in
+  `SystemUsersPage`. First run of the edit save: toast "Success" / "Successfully Updated", the list shows
+  "Disabled" (R-20 confirmed). 3 browsers 12/12 each. Clean-up check: none of ours left; it flags "QA-123",
+  another demo user's (not 16 characters, not made by these tests), left alone.
 
 - 2026-12-17: whole-repo check (CI, Docker, scripts, config, docs; 10 findings, all fixed): the known-bug tests
   run as a not-blocking job of the Main gate (one queued run per push: GitHub cancels an older waiting run of the
@@ -269,8 +297,9 @@
 - Every item a test creates is named `QA-...` (`uniqueName()` in `src/ui/helpers/test-data.ts`) and deleted after
   the test (fixture or `finally`).
 - Clean-up check: `npm run check:data` (`scripts/check-test-data.mjs`, read-only with the saved session): no
-  system user named `QA-...` and no employee with the last name `QA-Employee`; exits 1 otherwise. Nightly runs it
-  after the tests. Other demo users may use the `QA-` prefix too: check the names before deleting anything.
+  system user and no `QA-Employee` employee named like `uniqueName()` (`QA-` + 9-13 lower-case letters and digits);
+  exits 1 otherwise. Other `QA-` names (other demo users, e.g. "QA-123" on 2026-12-18) are listed, not counted:
+  never delete them. Nightly runs it after the tests.
   PIM, used in exploration: `GET /web/index.php/api/v2/pim/employees?nameOrId=QA-&includeEmployees=currentAndPast`
   with the saved session must return `meta.total` 0 for our own `QA-` prefixes (other demo users may use `QA` too).
 

@@ -5,10 +5,10 @@ The app under test, its URLs and accounts: `.claude/qa-project-context.md` "Proj
 (dev / staging), never production. See `README.md` for structure and commands.
 
 ## Start of a session
-Read `.claude/HANDOFF.md` first: where the work stands, the next step, what waits for the dev team, and how to set up
-a new computer. Then read `.claude/memory/MEMORY.md` and the notes it links: Darina's rules and preferences (the copy
-in Git, so they also apply on a computer whose own Claude memory is empty). Everything in `.claude/` is in Git (only
-`.claude/settings.local.json` is personal and ignored).
+Read "Current status" at the top of `.claude/qa-project-context.md` first: where the work stands, the next step, what
+waits for the dev team, and how to set up a new computer. Then read `.claude/memory/MEMORY.md` and the notes it
+links: Darina's rules and preferences (the copy in Git, so they also apply on a computer whose own Claude memory is
+empty). Everything in `.claude/` is in Git (only `.claude/settings.local.json` is personal and ignored).
 
 ## Before writing or changing tests
 Read these first:

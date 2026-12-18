@@ -16,14 +16,14 @@ production system). Details, accounts and known behaviour: `.claude/qa-project-c
 ## Structure
 
 ```
-.claude/                 Claude Code: skills, QA documents, project context, handoff note, memory copy
+.claude/                 Claude Code: skills, QA documents, project context, memory copy
   skills/                explore-feature, design-test-cases, write-ui-tests, review-tests, report-bug, test-report
-  qa-project-context.md  status and log, accounts, clean-up check, flakiness, locator rules, "confirmed by design"
-  HANDOFF.md             where the work stands, next steps
+  qa-project-context.md  where the work stands and next steps (status and log), accounts, clean-up check,
+                         flakiness, locator rules, "confirmed by design"
 .github/workflows/       pr-gate, main, nightly, known-bugs
 docs/GETTING-STARTED.md  a short guide for a new team member
 scripts/                 wait-for-app (health check), select-tests (PR risk), run-summary, known-bugs summary,
-                         check-test-data (no QA- data left), image check
+                         check-test-data (no test data left), image check
 src/
   config/                env.ts (reads .env), timeouts.ts (named waits)
   ui/pages/              page objects (BasePage, ListPage, LoginPage ...); components/ for dialogs and parts
@@ -75,7 +75,7 @@ npm run test:known-bugs       # @known-bug only (they fail until the bug is fixe
 npm run report                # open the last HTML report
 npm run report:summary        # short summary of the last run (per browser, failed, flaky, test cases)
 node scripts/wait-for-app.ts  # is the test app up? (before calling a failure a bug)
-npm run check:data            # no QA- user or employee left in the test app
+npm run check:data            # no user or employee left by the tests (their QA- names)
 npm run typecheck && npm run lint && npm run format:check
 npm run format                # fix the formatting
 ```

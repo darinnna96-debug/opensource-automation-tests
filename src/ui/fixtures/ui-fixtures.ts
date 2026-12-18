@@ -10,6 +10,7 @@ import { EmployeeListPage } from '@ui/pages/employee-list-page';
 import { EmployeeProfilePage } from '@ui/pages/employee-profile-page';
 import { SystemUsersPage } from '@ui/pages/system-users-page';
 import { AddUserPage } from '@ui/pages/add-user-page';
+import { EditUserPage } from '@ui/pages/edit-user-page';
 import { APP_PATHS, employeeProfileUrl, urlEndingWith } from '@ui/helpers/app-paths';
 import { deleteQaEmployees } from '@ui/helpers/pim-api';
 import { deleteQaUsers } from '@ui/helpers/admin-api';
@@ -50,6 +51,7 @@ type UiFixtures = {
   ownEmployee: OwnEmployee;
   systemUsersPage: SystemUsersPage;
   addUserPage: AddUserPage;
+  editUserPage: EditUserPage;
   ownUsername: string;
   ownSystemUser: OwnSystemUser;
 };
@@ -123,6 +125,9 @@ export const test = base.extend<UiFixtures>({
   },
   addUserPage: async ({ page }, use) => {
     await use(new AddUserPage(page));
+  },
+  editUserPage: async ({ page }, use) => {
+    await use(new EditUserPage(page));
   },
   // A unique username (uniqueName()) for a system user the test adds itself. Every user with this username is
   // deleted after the test through the app's API. Depends on employeeFirstName, so the user (which belongs to the

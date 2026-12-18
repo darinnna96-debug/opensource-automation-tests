@@ -51,7 +51,7 @@ jobs:
         run: node scripts/wait-for-app.ts
       - name: All browsers, flaky tests count as failures
         run: npx playwright test --grep-invert "@known-bug" --fail-on-flaky-tests --pass-with-no-tests
-      # No QA- user or employee left by the run (read-only, with the session the setup saved).
+      # No user or employee the tests made is left (read-only, with the session the setup saved).
       - name: No test data left
         if: ${{ !cancelled() && steps.health.outcome == 'success' }}
         run: npm run check:data

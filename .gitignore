@@ -8,7 +8,7 @@ node_modules/
 # Personal notes
 NOTES.md
 
-# Claude Code: the skills, QA documents and HANDOFF.md in .claude/ and the Playwright MCP config (.mcp.json) are
+# Claude Code: the skills and QA documents in .claude/ and the Playwright MCP config (.mcp.json) are
 # shared; only the personal settings stay local.
 .claude/settings.local.json
 
