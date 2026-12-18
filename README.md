@@ -49,19 +49,6 @@ npx playwright test --project=setup   # logs in once, saves playwright/.auth/use
 
 Never commit `.env`. The saved session in `playwright/.auth/` is ignored too.
 
-## QA workflow with Claude Code
-
-| Step | Command | Output |
-|---|---|---|
-| 1. Explore a feature in the test app | `/explore-feature <feature>` | `.claude/skills/explore-feature/explorations/<feature>.md` |
-| 2. Design test cases (reviewed and approved before tests) | `/design-test-cases <feature>` | `.claude/skills/design-test-cases/test-cases/<feature>.md` |
-| 3. Write the approved UI cases | `/write-ui-tests <feature> <TC ids>` | `tests/e2e/<area>/...spec.ts` |
-| 4. Review them (proves each check can fail) | `/review-tests <feature> <TC ids>` | `.claude/skills/review-tests/reviews/<feature>-<date>.md` |
-| 5. Report real app failures | `/report-bug` (`/report-bug answers` for dev replies) | `bug-reports.md` |
-| 6. Report the run to the team (metrics, trend) | `/test-report` (`/test-report ci` for the newest CI run, `/test-report ci <run-id>` for a given one) | `.claude/skills/test-report/reports/<date>.md` |
-
-Put the product specification (if there is one) in `.claude/skills/explore-feature/references/`.
-
 ## Running tests
 
 ```bash

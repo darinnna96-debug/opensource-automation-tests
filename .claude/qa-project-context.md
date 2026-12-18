@@ -5,7 +5,8 @@
 Where the work stands and what comes next: read this first in a new session.
 
 - App: OrangeHRM OS 5.9.1 public demo (see "Project"). `.env`, the GitHub variables and secrets are set; the saved
-  session works (`auth.setup.ts` waits for the dashboard). 70 tests per browser pass on Chromium, Firefox, WebKit.
+  session works (`auth.setup.ts` waits for the dashboard). 69 tests per browser (plus the login setup) pass on
+  Chromium, Firefox, WebKit.
 - Login (`explorations/login.md`, `test-cases/login.md`): 23 of 29 cases automated, every Ready one; 6 Blocked
   (Q-2, 3, 4, 6, 8, 11). Not explored: session expiry. Reviewed 5 times, all findings fixed.
 - PIM (`explorations/pim.md`, `test-cases/pim.md`): 25 of 28 automated, every Ready one; TC-PIM-022, 023, 025
