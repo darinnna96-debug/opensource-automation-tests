@@ -3,7 +3,7 @@ name: review-tests
 description: >-
   Review Playwright UI tests written by write-ui-tests (by default the uncommitted changes in tests/ and src/):
   check them against the repo rules, the test cases they automate and common test smells, run them, prove each new
-  check can fail, write a report, and fix only the findings Darina approves.
+  check can fail, write a report, and fix only the findings the QA engineer approves.
   Use when: "review the tests", "review TC-LOG-010", "check the new tests". Not for designing cases
   (design-test-cases) or writing tests (write-ui-tests).
 argument-hint: <feature> <TC ids or files>, empty = all uncommitted test changes
@@ -21,8 +21,8 @@ Find what makes a test wrong, weak, flaky or hard to read, and prove the checks 
   "This test is bad" is not a finding.
 - `CLAUDE.md` and the case's expected results are the standard. A test that fails because the app is wrong is not a
   test finding: keep the expectation, report the possible bug.
-- Do not change code before Darina approves the findings (except the temporary change of the "does it fail" check,
-  which is always restored). Do not commit or push. Never read `.env`.
+- Do not change code before the QA engineer approves the findings (except the temporary change of the "does it fail"
+  check, which is always restored). Do not commit or push. Never read `.env`.
 
 ## Steps
 

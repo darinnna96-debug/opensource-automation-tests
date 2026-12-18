@@ -24,7 +24,7 @@ failed, and how the numbers compare with the targets and with the last report.
 - Do not change tests, test cases or `bug-reports.md`. A possible new bug goes to `/report-bug`, a test problem
   to `/review-tests`: the report says so.
 - Never read `.env`; no logins, passwords or tokens in the report. Do not commit. Claude never signs in to `gh`.
-- One report per run: a run that already has a report gets no second one unless Darina asks for it.
+- One report per run: a run that already has a report gets no second one unless the QA engineer asks for it.
 - No results to report on -> ask before running the suite (it takes a few minutes on the shared demo).
 
 ## Steps
@@ -37,24 +37,24 @@ failed, and how the numbers compare with the targets and with the last report.
 **CI:** the PR gate, Main gate and Nightly workflows upload their results (the artifact "playwright-report", with
 `run-results/` inside). The known-bug run (Main gate's second job, or the Known bugs workflow) uploads
 "known-bugs-report" (`run-results/known-bugs.json`); its summary on the run page lists the bugs still open.
-- `gh` needs to be installed and signed in by Darina. In the Claude desktop app run it in the Terminal panel
+- `gh` needs to be installed and signed in by the QA engineer. In the Claude desktop app run it in the Terminal panel
   (`run_in_terminal`), from the repo folder, not in Claude's own shell: `gh` keeps the login in the Windows
   credential store, which the sandboxed shell cannot see ("You are not logged into any GitHub hosts" although
-  Darina is). Run from the repo folder, `gh` finds the repository from the git remote. When `gh` is not found
+  the QA engineer is). Run from the repo folder, `gh` finds the repository from the git remote. When `gh` is not found
   (a terminal opened before the install), use its full path, on Windows `& 'C:\Program Files\GitHub CLI\gh.exe'`.
 - `ci` without an ID: `gh run list -L 20 --json databaseId,workflowName,status,conclusion,createdAt,url` and take
   the newest run of "PR gate", "Main gate" or "Nightly" with status `completed`, and say which run you took. When
   a report already covers it ("Already reported?" below), do not go back to older runs on your own (an older run is
-  usually replaced by a newer one): tell Darina and ask which run she wants.
+  usually replaced by a newer one): tell the QA engineer and ask which run they want.
 - Download: `gh run download <run-id> -n playwright-report -D <scratchpad>/ci-<run-id>`.
-- Without `gh`: ask Darina to download the "playwright-report" artifact from the run's page, unzip it into a
+- Without `gh`: ask the QA engineer to download the "playwright-report" artifact from the run's page, unzip it into a
   folder and give its path.
 - Either way the folder holds `run-results/` (the JSON) and `playwright-report/` (the HTML report); there is no
   `test-results/` from CI.
 
 **Already reported?** Search the reports in `.claude/skills/test-report/reports/` for the run: a CI run by its run
-link (`actions/runs/<run-id>`), a local run by its start time. Found: tell Darina which report covers it and ask
-before writing another.
+link (`actions/runs/<run-id>`), a local run by its start time. Found: tell the QA engineer which report covers it and
+ask before writing another.
 
 **Note** when the run started (`stats.startTime` in the JSON), where (local, Docker or CI with the workflow name and
 run link), which browsers, and what was run: the "Run:" line of `run-summary.mjs` gives the command, Windows,
@@ -117,7 +117,7 @@ automated, Blocked cases) get their status from the report a week older, not fro
 
 Write `.claude/skills/test-report/reports/<YYYY-MM-DD>.md` with the template below (`-2`, `-3` for more reports the
 same day). In "Current status" of `.claude/qa-project-context.md`, replace the part about the newest test report
-with this one (path and one line of numbers), and add a line to the status log. Tell Darina in a few lines: the
+with this one (path and one line of numbers), and add a line to the status log. Tell the QA engineer in a few lines: the
 "In short" sentence, every metric with status Act and its action, the report path, and the next steps
 (`/report-bug` for possible bugs, `/review-tests` for test problems).
 
@@ -198,7 +198,7 @@ No guesses: a cause that is not shown is "unknown".>
 ### Actions
 | # | Action | Why (metric or test) | Who |
 |---|---|---|---|
-<one row per Act item and per failure's next step (Darina, the dev team, `/report-bug`, `/review-tests`),
+<one row per Act item and per failure's next step (the QA engineer, the dev team, `/report-bug`, `/review-tests`),
 or "None.">
 
 ## 3. Test cases and bugs
@@ -219,14 +219,14 @@ Metrics left out on purpose (code coverage, defect escape rate, MTTR, DORA): see
 
 ## Done when
 
-- The run has no earlier report (or Darina asked for a second one).
+- The run has no earlier report (or the QA engineer asked for a second one).
 - The report says the run's result; a failed run is never "No metric needs action".
 - Every failed and flaky test has a class and one line of evidence; possible bugs and test problems name their
   next step.
 - Every metric has a value, a status (`-` where `references/metrics.md` allows it), and the change since the last
   report (or `-` for the first).
 - Part 1 holds only what the run produced; every conclusion is in part 2, and every Act item is in "Actions".
-- The report is written, "Current status" names it, and Darina knows the Act items.
+- The report is written, "Current status" names it, and the QA engineer knows the Act items.
 
 ## References
 

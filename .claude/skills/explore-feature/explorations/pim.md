@@ -10,8 +10,8 @@
      filter does, the messages, and what is kept.
   2. Explore Add Employee with empty, spaces-only, maximum and maximum + 1 values, a taken Employee Id and the
      login-details part, saving blocked (requests aborted), to discover the field rules and exact messages.
-  3. Explore creating, finding, editing and deleting one `QA-` employee (approved by Darina) to discover the flow,
-     the toasts and what stays after a reload.
+  3. Explore creating, finding, editing and deleting one `QA-` employee (approved by the QA engineer) to discover the
+     flow, the toasts and what stays after a reload.
   4. Explore the PIM menu (Configuration, Reports) and the logged-out view to map the pages and URLs.
 
 ## Summary
@@ -114,7 +114,7 @@ Card title `.orangehrm-card-container h6` "Add Employee". Form `.orangehrm-card-
 2. Page 2 -> 50 more rows, page "2" selected, count unchanged (#14).
 3. Reload -> back to page 1, First Name ascending, filters empty: nothing is kept, the URL has no parameters (#15).
 
-### Add, edit, delete (one `QA-` employee, approved by Darina)
+### Add, edit, delete (one `QA-` employee, approved by the QA engineer)
 1. Add Employee, First "QA-Pim-699719", Last "QA-Explore", Employee Id left as pre-filled "0692" -> Save ->
    `POST` 200, opens `/pim/viewPersonalDetails/empNumber/496`, header "QA-Pim-699719 QA-Explore" (#31). The save
    toast was not caught (the page is replaced right after Save).

@@ -9,7 +9,7 @@ Locate UI elements with CSS (`data-testid` if the app has it, attributes like na
 library classes such as MUI's `.MuiDialogActions-root .MuiButton-contained`) or XPath; never getByRole({name}),
 getByText, getByLabel or aria-label text. Test data (the name of an item the test created) may anchor an XPath.
 
-**Why:** Darina says text/name locators break when the interface language changes. Generated ids (e.g. MUI's
+**Why:** The QA engineer says text/name locators break when the interface language changes. Generated ids (e.g. MUI's
 ":r21:") change on every render, so they are not usable either.
 
 **How to apply:** visible text appears only as the expected value in assertions (toHaveText). Where no attribute

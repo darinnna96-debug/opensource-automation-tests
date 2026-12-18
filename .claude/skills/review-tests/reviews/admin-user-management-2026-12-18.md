@@ -32,7 +32,7 @@
 | 2 | Low | src/ui/pages/add-user-page.ts:33 | `addEssUser` picks the ESS role with a bare `nth(2)`, while `ROLE_OPTION` (with `ess: 2`) lives in `system-users-page.ts` and is used only by the list filter | The same option positions are kept in two places; a change in one is missed in the other | Move `ROLE_OPTION` next to `STATUS_OPTION` in `user-form-page.ts` (both forms and the list use the same select) and use `ROLE_OPTION.ess` in `addEssUser` | fixed |
 | 3 | Low | tests/e2e/admin/admin-user-search.spec.ts:1 | The header says "rows are found by the test's own user", but TC-ADM-008 uses no own user | The header promises something one test does not do | E.g. `// System Users search and filters; never asserts totals (shared demo list) (TC-ADM-006, 008, 010).` | fixed |
 
-## Fixes (approved by Darina: all three)
+## Fixes (approved by the QA engineer: all three)
 - 1: after the toast the test waits for the app's own move to the list (`toHaveURL`), then `waitForRows()`.
 - 2: `ROLE_OPTION` moved next to `STATUS_OPTION` in `user-form-page.ts`; `addEssUser` uses `ROLE_OPTION.ess`.
 - 3: header now "System Users search and filters; never asserts totals (shared demo list) (TC-ADM-006, 008, 010)."

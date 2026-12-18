@@ -7,8 +7,8 @@ The app under test, its URLs and accounts: `.claude/qa-project-context.md` "Proj
 ## Start of a session
 Read "Current status" at the top of `.claude/qa-project-context.md` first: where the work stands, the next step, what
 waits for the dev team, and how to set up a new computer. Then read `.claude/memory/MEMORY.md` and the notes it
-links: Darina's rules and preferences (the copy in Git, so they also apply on a computer whose own Claude memory is
-empty). Everything in `.claude/` is in Git (only `.claude/settings.local.json` is personal and ignored).
+links: the QA engineer's rules and preferences (the copy in Git, so they also apply on a computer whose own Claude
+memory is empty). Everything in `.claude/` is in Git (only `.claude/settings.local.json` is personal and ignored).
 
 ## Before writing or changing tests
 Read these first:
@@ -18,11 +18,11 @@ Read these first:
 Workflow for a feature (skills in `.claude/skills/`):
 1. `/explore-feature <feature>` - explores it in the test app, writes `explore-feature/explorations/<feature>.md`.
 2. `/design-test-cases <feature>` - turns it into test cases, `design-test-cases/test-cases/<feature>.md`;
-   Darina reviews and approves them before any test is written.
+   the QA engineer reviews and approves them before any test is written.
 3. `/write-ui-tests <feature> <TC ids>` - writes the approved cases as Playwright tests and marks them as automated
    in the test-case document.
 4. `/review-tests [feature] [TC ids | files]` - reviews the new tests (default: uncommitted changes), proves each
-   check can fail, writes `review-tests/reviews/<feature>-<date>.md`; fixes only the findings Darina approves.
+   check can fail, writes `review-tests/reviews/<feature>-<date>.md`; fixes only the findings the QA engineer approves.
 5. `/report-bug` - turns real app failures of the last run into `bug-reports.md` entries (after ruling out
    environment outages and test problems); `/report-bug answers` applies the dev team's comments (`@known-bug`,
    by design, fixed).
@@ -66,7 +66,7 @@ Workflow for a feature (skills in `.claude/skills/`):
   Inside a test only "why" comments (waits, mocks, locks, request checks); no history or dates.
 
 ## Working style
-- Never create branches, commit or push: only Darina does that. When work is done, list the changed files and
+- Never create branches, commit or push: only the QA engineer does that. When work is done, list the changed files and
   suggest a commit message. Do not delete files or modify `.env` unless asked; never read `.env` (or `.env.*`).
 - Never type a password or sign in through a form yourself; use the saved session `playwright/.auth/user.json`.
 - `.env`, `.env.local` and `NOTES.md` must stay in `.gitignore`.

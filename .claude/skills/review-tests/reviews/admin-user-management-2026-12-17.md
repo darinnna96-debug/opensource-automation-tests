@@ -44,7 +44,7 @@ password fields), rows found by the own username (XPath on test data), Delete by
 ## Possible app bugs seen while running
 - None.
 
-## Fixes (2026-12-17, all 4 approved by Darina)
+## Fixes (2026-12-17, all 4 approved by the QA engineer)
 - 1: the first proof (TC-ADM-001 stopped right after Save, 3 browsers) showed the planned fix was not enough: the
   teardown came before the page had sent the save (the page checks the username with a GET first), so there was no
   sent save to wait for. `ownUsername` now watches every `POST /api/v2/admin/users` from its setup on. In its teardown

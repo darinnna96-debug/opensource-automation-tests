@@ -2,9 +2,9 @@
 
 - Date: 2026-12-17   Based on: explorations/login.md (2026-12-17, updated with charters 5 and 6), product spec
   (none), bug-reports.md (empty)
-- Status: Approved by Darina 2026-12-17 (the Ready cases; Blocked ones wait for their questions). Update 2026-12-17:
-  TC-LOG-022, 023, 024 written in full after the logout exploration (Q-5, Q-7 answered), approved by Darina and
-  automated; new Q-12.
+- Status: Approved by the QA engineer 2026-12-17 (the Ready cases; Blocked ones wait for their questions). Update
+  2026-12-17: TC-LOG-022, 023, 024 written in full after the logout exploration (Q-5, Q-7 answered), approved by the QA
+  engineer and automated; new Q-12.
 
 ## Summary
 | | P0 | P1 | P2 | Total |
@@ -499,8 +499,8 @@ Logging out ends only the session it is done in (seen #26), so the other tests a
 | 2 | Type the username and password, click LOGIN | URL `/web/index.php/pim/viewEmployeeList` |
 | 3 | Look at the page title | `.oxd-topbar-header-breadcrumb-module`: "PIM" |
 
-- Notes: seen once, with this page and a login typed by Darina in a Chromium-based browser; the test runs it in all
-  three browsers. Only one page is checked (a page with URL parameters was not explored).
+- Notes: seen once, with this page and a login typed by the QA engineer in a Chromium-based browser; the test runs it in
+  all three browsers. Only one page is checked (a page with URL parameters was not explored).
 
 ### Accessibility, links, layout
 

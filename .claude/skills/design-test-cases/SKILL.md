@@ -14,8 +14,8 @@ argument-hint: <feature>, e.g. "login"
 
 Feature: **$ARGUMENTS** (if empty, ask which feature).
 
-The goal is a reviewed list of test cases that Darina approves before any test is written: every case traceable to
-something seen in the app or written in the spec, with exact expected results, and with the existing tests mapped so
+The goal is a reviewed list of test cases that the QA engineer approves before any test is written: every case traceable
+to something seen in the app or written in the spec, with exact expected results, and with the existing tests mapped so
 nothing is written twice.
 
 ## Rules (always)
@@ -80,8 +80,8 @@ step, expected results without a source). Fix what it finds before writing the f
 
 Write `.claude/skills/design-test-cases/test-cases/<feature>.md` (structure in the template). Then tell the user in a
 few lines: number of cases by priority and level, how many are already covered / partly / missing, the Blocked
-cases and their questions, and the document path. Ask Darina to review and approve. Writing the tests is the next,
-separate step.
+cases and their questions, and the document path. Ask the QA engineer to review and approve. Writing the tests is the
+next, separate step.
 
 ## Done when
 

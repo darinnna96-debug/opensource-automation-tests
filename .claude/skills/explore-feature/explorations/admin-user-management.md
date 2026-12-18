@@ -200,10 +200,10 @@ unticked. For our own user the role and status selects are active (not tried: Q-
 | 2. Add User checks | partial | the password rules not tried (no password typed by Claude); saving blocked |
 | 3. Edit, own user, unknown ids | partial | nothing saved; Change Password not filled; own role / status change not tried (Q-7) |
 | 4. Logged-out view, URLs | covered | |
-| (not a charter) Create, edit, delete a `QA-` user | not explored | needs a password typed. Darina's decision (2026-12-17): the tests confirm this flow; see below |
+| (not a charter) Create, edit, delete a `QA-` user | not explored | needs a password typed. The QA engineer's decision (2026-12-17): the tests confirm this flow; see below |
 
-Save flow, decided by Darina 2026-12-17: not explored by hand; the tests confirm it on their first run. For test
-design: expect only what was seen (the list row after Save: username, role, employee, status; Cancel; the field
+Save flow, decided by the QA engineer 2026-12-17: not explored by hand; the tests confirm it on their first run. For
+test design: expect only what was seen (the list row after Save: username, role, employee, status; Cancel; the field
 rules above). Texts not seen here (the save toast, the delete dialog and toast on this page) come from PIM where the
 same component was seen ("Successfully Updated", "Successfully Deleted", dialog "Are you Sure?") and are marked
 "seen in PIM, confirm on the first run"; the save toast after Add User was never seen: a QUESTION until the first

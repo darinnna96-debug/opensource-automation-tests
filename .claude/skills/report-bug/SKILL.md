@@ -70,7 +70,7 @@ table (status "Waiting for confirmation"), the section before "## Open questions
 
 1. Read `bug-reports.md` and find dev comments that are not processed yet (an answer without a "QA follow-up" line
    after it).
-2. Show the plan per bug, then wait for Darina's OK:
+2. Show the plan per bug, then wait for the QA engineer's OK:
 
 | Dev answer | What changes |
 |---|---|

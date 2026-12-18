@@ -1,7 +1,6 @@
 # UI Automation Tests
 
-Playwright + TypeScript UI (E2E) test suite, with a Claude Code QA workflow (explore -> design test cases ->
-write tests -> review -> report bugs -> test report).
+Playwright + TypeScript UI (E2E) test suite.
 
 App under test: the OrangeHRM 5.9.1 public demo, `https://opensource-demo.orangehrmlive.com` (a shared demo, not a
 production system). Details, accounts and known behaviour: `.claude/qa-project-context.md`.

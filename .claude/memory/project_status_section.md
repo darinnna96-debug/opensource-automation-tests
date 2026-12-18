@@ -15,7 +15,7 @@ the end of a session, because compaction can happen at any time.
 Keep it to about 20 lines (the user confirmed that length): status and counts, what waits on the dev
 team, small follow-ups. Dated entries go to the "Status log" right below it (newest first; split out on
 2026-11-30 because the section had grown to about 250 lines). It also holds the next steps and the
-new-computer note (`.claude/HANDOFF.md` was removed on 2026-12-18, Darina's decision).
+new-computer note (`.claude/HANDOFF.md` was removed on 2026-12-18, the QA engineer's decision).
 
 **How to apply:** treat it as the source of truth for "where are we"; facts about the app stay in the
 other sections of the same file. Related: [[feedback-locators-no-text]].

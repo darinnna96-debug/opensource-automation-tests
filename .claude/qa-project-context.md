@@ -20,20 +20,23 @@ Where the work stands and what comes next: read this first in a new session.
 - CI: PR gate, Main gate (with the known-bug job, not blocking), Nightly by hand, Known bugs by hand. Newest test
   report: `test-report/reports/2026-12-17-3.md`.
 - Next: Admin P2 (TC-ADM-007, 009, 011, 012, 013, 016, 019, 020), then `/review-tests`; the Blocked cases once
-  answered (no dev team for the public demo: reporting upstream is Darina's decision); a new feature with
+  answered (no dev team for the public demo: reporting upstream is the QA engineer's decision); a new feature with
   `/explore-feature`; turn on the Nightly schedule (`nightly.yml`) when the suite stays stable.
 - New computer: all in Git except `.env` (copy it by hand) and the saved session (`npx playwright test
   --project=setup`); Claude's memory: `.claude/memory/README.md`.
-- Last commit by Darina: `0bca0f9` (Admin P1, `check:data`, HANDOFF.md removed); the readability tweaks are not
-  committed yet.
+- Last commit by the QA engineer: `83c73ff`; the name change ("the QA engineer" in the docs) is not committed yet.
 
 ## Status log (newest first)
+
+- 2026-12-18: the QA engineer's first name replaced by "the QA engineer" in every repo file (CLAUDE.md, skills,
+  memory copy, QA documents, reviews); pronouns made neutral. The GitHub username stays in the 2 test reports' CI run
+  links (part of the repo URL).
 
 - 2026-12-18: Admin specs readability: `const row` in TC-ADM-002 to 005, a comment on TC-ADM-008's role check,
   TC-ADM-001's comment says why it uses `ownUsername`. No check changed; Chromium 12/12, clean.
 
-- 2026-12-18: `.claude/HANDOFF.md` removed (Darina's decision); its next steps and the new-computer note moved to
-  "Current status"; CLAUDE.md, README, .gitignore and the memory copy no longer mention it.
+- 2026-12-18: `.claude/HANDOFF.md` removed (the QA engineer's decision); its next steps and the new-computer note moved
+  to "Current status"; CLAUDE.md, README, .gitignore and the memory copy no longer mention it.
 
 - 2026-12-18: `check:data` counts only the tests' own names (`uniqueName()` format; `QA-Employee` employees with
   such a first name); other `QA-` names are listed, not counted (another demo user made "QA-123" and failed the
@@ -67,7 +70,7 @@ Where the work stands and what comes next: read this first in a new session.
   userPassword; the env vars are unchanged) and `hasCredentials`; shared list, dialog and toast texts moved to
   `APP_TEXTS` (`app-texts.ts`); local message names in pim-add-employee-validation; account-lock comment cut to
   2 lines; small helper clean-ups.
-- 2026-12-17: comments checked in all 37 test files (tests/, src/): 13 fixed, `//` kept (no JSDoc, Darina's
+- 2026-12-17: comments checked in all 37 test files (tests/, src/): 13 fixed, `//` kept (no JSDoc, the QA engineer's
   choice). Fixed: 3 out of date (`app-paths.ts` header and employees API, `timeouts.ts`), 1 history (`uniqueEmployeeId`),
   the same comment 4 times in `pim-add-employee-validation.spec.ts` (and its header), 5 unclear. tsc, eslint ok;
   Chromium 41/41; clean. Second pass (every spec read in full): 8 more fixed (a comment moved next to the check
@@ -99,8 +102,9 @@ Where the work stands and what comes next: read this first in a new session.
 
 - 2026-12-17: `/design-test-cases admin-user-management`: 23 rules, 4 invariants, 8 risks, Q-1..Q-9; 23 cases (add, edit,
   delete an own `QA-` user, own user protection, search and filters, sort, select all, Add User checks, logged-out
-  access). TC-ADM-021 partly covered by TC-LOG-016 (the list page). Save flow per Darina: steps seen only in PIM or
-  not at all are marked "(first run)". Common "own system user" precondition (own employee + ESS user, both deleted).
+  access). TC-ADM-021 partly covered by TC-LOG-016 (the list page). Save flow per the QA engineer: steps seen only in
+  PIM or not at all are marked "(first run)". Common "own system user" precondition (own employee + ESS user, both
+  deleted).
 
 - 2026-12-17: `/explore-feature Admin > User Management` (4 charters, Chromium 1280x720, saves aborted with
   `page.route`): username search exact and case-insensitive; Add User username 5-40, unique ("Already exists", case
@@ -139,7 +143,7 @@ Where the work stands and what comes next: read this first in a new session.
   expectations failed, including every "no message" check. WebKit: TC-PIM-003 failed in the `ownEmployee` setup
   (saved, but the profile still loading after 30 s; the teardown deleted it). No `QA-` employee left.
 - 2026-12-17: `/write-ui-tests pim` P1: TC-PIM-002, 003, 007 (list), 005 (profile), 008, 010, 011, 012, 014, 015,
-  016, 017, 019 (Add Employee checks, nothing saved except 012's own employee). Darina approved: "no message"
+  016, 017, 019 (Add Employee checks, nothing saved except 012's own employee). The QA engineer approved: "no message"
   checks come after a refused value (010, 011, 017 on one form); 019 types equal passwords first. Create Login
   Details turns on by clicking `.oxd-switch-input` (no `force`); a field's message is the nearest
   `.oxd-input-group`'s (the name fields share an outer group). Chromium, Firefox, WebKit 16/16 each.
@@ -164,7 +168,8 @@ Where the work stands and what comes next: read this first in a new session.
 - 2026-12-17: `/explore-feature pim` (4 charters, 1280x720): list search is exact for Id, partial for name; sort
   and page reset on reload; Add limits 30 (names), 10 (Id, unique), username 5-40 unique, password 7-64 with a
   number; toasts "Successfully Updated", "Successfully Deleted", "Invalid Parameter", "No Records Found". One
-  `QA-Pim-699719` employee created, edited, deleted with Darina's OK; API search finds no `QA-` employee afterwards.
+  `QA-Pim-699719` employee created, edited, deleted with the QA engineer's OK; API search finds no `QA-` employee
+  afterwards.
 - 2026-12-17: review 5 findings fixed: TC-LOG-023 reloads after Back (without a logout it now fails in all 3
   browsers; before, Firefox passed), the session describe uses `TIMEOUT.slowTest`. Spec: 3 passed on each browser.
 - 2026-12-17: TC-LOG-022, 023, 024 automated in the new `tests/e2e/login/login-session.spec.ts` (`@critical`,
@@ -174,17 +179,17 @@ Where the work stands and what comes next: read this first in a new session.
   suite 82/82 on Chromium, Firefox, WebKit (the saved-session tests unaffected by the logouts).
 
 - 2026-12-17: login exploration updated (charters 5, 6): logout and Back after logout in 3 browsers with throwaway
-  sessions (each from its own run of the login setup), return after login with Darina's login in the browser pane.
-  Q-7 and Q-5 answered (seen); new Q-12 (Back briefly shows the logged-in page). Then `/design-test-cases login`:
+  sessions (each from its own run of the login setup), return after login with the QA engineer's login in the browser
+  pane. Q-7 and Q-5 answered (seen); new Q-12 (Back briefly shows the logged-in page). Then `/design-test-cases login`:
   TC-LOG-022, 023 (P0 logout), 024 (P1 return after login) written in full and Ready (rules R-21..R-24), waiting
-  for Darina's review; summary and matrix corrected (20 covered, not 12). P0 is now 3 of 5 automated.
+  for the QA engineer's review; summary and matrix corrected (20 covered, not 12). P0 is now 3 of 5 automated.
 
 - 2026-12-17: `/test-report` second review, all 9 findings fixed: `run-summary.mjs` prints the run's result ("Run
   result: failed - flaky tests count as failures" in Nightly), the commit and the run's page of CI results; a flaky
   test in a `--fail-on-flaky-tests` run is Act; trend metrics compare with the report a week older (no Watch from
   several reports a day); one report per run (checked by run link / start time); `ci` alone takes the newest
   finished run; `gh` without `-R`; only PR gate, Main gate and Nightly can be reported. New report layout at
-  Darina's request: 1. the run (data only), 2. analysis (failures explained, metrics, what the data shows,
+  the QA engineer's request: 1. the run (data only), 2. analysis (failures explained, metrics, what the data shows,
   actions), 3. test cases and bugs. Reports -2 and -3 rewritten in it (statuses per the new trend rule).
 
 - 2026-12-17: third test report `test-report/reports/2026-12-17-3.md` on CI Main gate #2 (first Main gate report):
@@ -193,17 +198,17 @@ Where the work stands and what comes next: read this first in a new session.
 
 - 2026-12-17: second test report `test-report/reports/2026-12-17-2.md` on CI Nightly #2 (first CI report): 72/72 on
   3 browsers with retries, no flaky, no metric to act on; cases flat since the baseline (Watch). Results downloaded
-  with `gh` (installed and signed in by Darina) from the app's Terminal panel: Claude's own shell cannot see the
-  `gh` login (stored in the Windows credential store). `/test-report` step 1 now says so (run `gh` in the Terminal
+  with `gh` (installed and signed in by the QA engineer) from the app's Terminal panel: Claude's own shell cannot see
+  the `gh` login (stored in the Windows credential store). `/test-report` step 1 now says so (run `gh` in the Terminal
   panel, full path if `gh` is not found, `-R` with the repo).
 
-- 2026-12-17: GitHub variables and secrets added by Darina. Nightly #1 (old commit `f6f1d07`) failed: the starter
-  login locator `input[type="email"]` does not exist in OrangeHRM. After the push of `d2554e6`: Main gate #2
+- 2026-12-17: GitHub variables and secrets added by the QA engineer. Nightly #1 (old commit `f6f1d07`) failed: the
+  starter login locator `input[type="email"]` does not exist in OrangeHRM. After the push of `d2554e6`: Main gate #2
   25/25 (setup logged in, so the secrets work), Known bugs #2 ok, Nightly #2 73/73 on 3 browsers, no flaky.
 
 - 2026-12-17: `scripts/wait-for-app.ts` loads `.env` itself when the file is there (a variable already set wins, as
   in CI), so plain `node scripts/wait-for-app.ts` works locally. GitHub still needs the variables `FE_BASE_URL`,
-  `LOGIN_PATH` and the secrets `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` (Darina adds them in the repo settings).
+  `LOGIN_PATH` and the secrets `TEST_USER_EMAIL`, `TEST_USER_PASSWORD` (the QA engineer adds them in the repo settings).
 
 - 2026-12-17: `/test-report` reviewed, all 10 findings fixed: a failed setup / nothing run is now "Tests run: Act"
   (summary headline "no tests ran"); flaky `n/a` for runs without retries (local); the summary shows the command
@@ -225,7 +230,7 @@ Where the work stands and what comes next: read this first in a new session.
   blank-page loads); the Firefox rerun passed 25/25.
 
 - 2026-12-17: file names checked against best practices: they follow them; `login-page.spec.ts` keeps its name
-  (a rename to `login-page-layout.spec.ts` was tried and reverted by Darina).
+  (a rename to `login-page-layout.spec.ts` was tried and reverted by the QA engineer).
 
 - 2026-12-17: `/review-tests login` P2: Approve (2 Low: TC-LOG-029 failure message, import order); every check
   failed on a broken expectation (10/10). Both Low findings fixed and rerun.
@@ -260,8 +265,8 @@ Where the work stands and what comes next: read this first in a new session.
 - 2026-12-17: login, logged-in side with the refreshed saved session: lands on `/web/index.php/dashboard/index`;
   `auth.setup.ts` now waits for that URL and `.oxd-userdropdown-name`. Logout not clicked.
 - 2026-12-17: `/explore-feature login` (logged out): field rules, "Required" messages, Reset Password page,
-  logged-out redirects, wrong login with fake `QA-` values ("Invalid credentials", approved by Darina). Not explored:
-  successful login, logout (empty saved session).
+  logged-out redirects, wrong login with fake `QA-` values ("Invalid credentials", approved by the QA engineer). Not
+  explored: successful login, logout (empty saved session).
 - 2026-12-17: app chosen: OrangeHRM public demo. Filled in "Project", "Test accounts", shared-state and locator
   notes from the live login page; `.env.example` and the `LoginPage` locators updated.
 
@@ -277,7 +282,7 @@ Where the work stands and what comes next: read this first in a new session.
 | Login page | `/web/index.php/auth/login` (form posts to `/web/index.php/auth/validate`, hidden `_token` CSRF field) |
 | Product specification | none (OrangeHRM user guide online; app behaviour is confirmed only by exploration) |
 | UI library | OrangeHRM "OXD" Vue components (`oxd-input`, `oxd-button`, ...); `data-testid`: no |
-| Dev team contact | none (public open-source demo); bug reports stay in `bug-reports.md`. Upstream: OrangeHRM GitHub issues, only if Darina decides to report there |
+| Dev team contact | none (public open-source demo); bug reports stay in `bug-reports.md`. Upstream: OrangeHRM GitHub issues, only if the QA engineer decides to report there |
 
 ## Test accounts and shared state
 

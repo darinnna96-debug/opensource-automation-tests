@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17   Based on: explorations/pim.md (2026-12-17), bug-reports.md (BUG-01, BUG-02),
   .claude/qa-project-context.md; no product specification
-- Status: approved by Darina 2026-12-17; P0, P1 and the Ready P2 cases automated
+- Status: approved by the QA engineer 2026-12-17; P0, P1 and the Ready P2 cases automated
 
 ## Summary
 | | P0 | P1 | P2 | Total |
@@ -213,7 +213,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 | 4 | Type the 31-character value in Last Name | Under Last Name: "Should not exceed 30 characters" |
 
 - Notes: inputs `input[name="firstName"]`, `middleName`, `lastName`. Wait for each message (they lag, seen #27).
-  The test does step 2 before step 1 (approved by Darina): after 31 characters, 30 must make the message go
+  The test does step 2 before step 1 (approved by the QA engineer): after 31 characters, 30 must make the message go
   away; "no message" right after typing would pass before any check ran.
 
 ### TC-PIM-011 - User cannot add an employee with an Employee Id longer than 10 characters
@@ -230,7 +230,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 | 2 | Replace it with the 11-character value | Under Employee Id: "Should not exceed 10 characters" |
 
 - Notes: Employee Id input `.orangehrm-card-container form .oxd-grid-2 .oxd-grid-item` first `input` (no `name`).
-  The test does step 2 before step 1, as in TC-PIM-010 (approved by Darina).
+  The test does step 2 before step 1, as in TC-PIM-010 (approved by the QA engineer).
 
 ### TC-PIM-012 - User cannot add an employee with an Employee Id that already exists
 - Priority: P1   Level: UI   Category: Negative   Tag: @standard
@@ -324,7 +324,7 @@ made-up `QA` / test strings, never a real account's password, and never saved.
 | 2 | On a fresh form, type the 64-character value in Password, press Tab | No message under Password |
 | 3 | On a fresh form, type the 65-character value in Password, press Tab | Under Password: "Should not exceed 64 characters" |
 
-- Notes: the test uses one form, "abc", then 65, then 64 characters (approved by Darina): every check waits for
+- Notes: the test uses one form, "abc", then 65, then 64 characters (approved by the QA engineer): every check waits for
   the message, so fresh forms are not needed, and after 65 the message must go away for 64.
 
 ### TC-PIM-018 - User cannot set a password without a number

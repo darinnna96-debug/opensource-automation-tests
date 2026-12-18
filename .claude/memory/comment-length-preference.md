@@ -1,11 +1,11 @@
 ---
 name: comment-length-preference
-description: Darina wants test comments as short as possible; file headers one sentence on one line
+description: The QA engineer wants test comments as short as possible; file headers one sentence on one line
 metadata:
   type: feedback
 ---
 
-Darina wants comments in tests as short as possible. Asked "what are these long comments" about a 7-line file
+The QA engineer wants comments in tests as short as possible. Asked "what are these long comments" about a 7-line file
 header and then asked for a one-sentence header; chose to apply it to all specs (2026-12-17). The header rule is
 now in CLAUDE.md (one line: what the file tests, a data/safety note only when it matters, case ids; no basis).
 

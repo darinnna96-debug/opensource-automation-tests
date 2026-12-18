@@ -2,14 +2,14 @@
 
 - Date: 2026-12-17   Environment: https://opensource-demo.orangehrmlive.com (OrangeHRM OS 5.9.1)   Browser: Chromium
 - Users: logged out (fresh contexts); main test user (Admin) through the saved session `playwright/.auth/user.json`
-  (refreshed by Darina the same day); for logout, throwaway sessions (each from its own run of the login setup
-  `npx playwright test --project=setup`, copied before the next run); for Q-5, a login typed by Darina in the
+  (refreshed by the QA engineer the same day); for logout, throwaway sessions (each from its own run of the login setup
+  `npx playwright test --project=setup`, copied before the next run); for Q-5, a login typed by the QA engineer in the
   Claude app's browser pane. Not explored: session expiry (would need a long wait or a changed cookie).
 - Update 2026-12-17 (afternoon): charters 5 and 6 (logout, Back after logout, return to the first page after
   login) - Q-5 and Q-7 answered, new Q-12.
 - Charters:
   1. Explore the login form with a logged-out browser and empty / partial / spaces-only input, and a wrong login
-     with fake `QA-` values (approved by Darina), to discover the field rules and messages (no real sign-in).
+     with fake `QA-` values (approved by the QA engineer), to discover the field rules and messages (no real sign-in).
   2. Explore the "Forgot your password?" page with a logged-out browser to discover its elements, rules and way back
      (no reset request for a real username).
   3. Explore protected pages and the API with a logged-out browser to discover where the user is sent.
@@ -18,7 +18,7 @@
   5. Explore logout and the Back button after logout with throwaway sessions in Chromium, Firefox and WebKit to
      discover where the user is sent, what the page shows, and whether the session really ends (and only that one).
   6. Explore the return after login with a logged-out browser that opens a protected page, and a login typed by
-     Darina, to discover where the user lands (Q-5).
+     the QA engineer, to discover where the user lands (Q-5).
 
 ## Summary
 Login page with Username and Password (both checked in the browser: "Required" under each empty field, no request
@@ -148,10 +148,10 @@ Main menu (Admin user): Admin `/web/index.php/admin/viewAdminModule`, PIM `/pim/
 4. Back once more: login page again (Firefox, WebKit) or the browser's start page (Chromium); never logged in.
 5. Which page Back opens differs per browser; where it ends does not: the login page, no top bar, within 5 s.
 
-### Return to the first page after login (Darina logged in, Claude app's browser pane)
+### Return to the first page after login (the QA engineer logged in, Claude app's browser pane)
 1. Logged out, open `/web/index.php/pim/viewEmployeeList` -> `/web/index.php/auth/login` (no parameter in the URL).
-2. Darina logs in with the demo account -> `/web/index.php/pim/viewEmployeeList`, title "PIM", logged in (API 200):
-   the user returns to the page first opened, not to the dashboard. Seen once (one page); a direct login from
+2. The QA engineer logs in with the demo account -> `/web/index.php/pim/viewEmployeeList`, title "PIM", logged in (API
+   200): the user returns to the page first opened, not to the dashboard. Seen once (one page); a direct login from
    `/auth/login` still lands on the dashboard (`auth.setup.ts`).
 
 ## Rules and limits
@@ -168,7 +168,7 @@ Main menu (Admin user): Admin `/web/index.php/admin/viewAdminModule`, PIM `/pim/
 | Long username on the server | 303 characters: same "Invalid credentials", no length message | fake values |
 | Logout ends the session | yes, on the server (API 401 "Session expired" afterwards) | 6 throwaway sessions, 3 browsers |
 | Logout ends other sessions of the user | no (only its own) | the saved session stayed logged in |
-| After a login from a protected page | back to that page | PIM Employee List, Darina's login |
+| After a login from a protected page | back to that page | PIM Employee List, the QA engineer's login |
 
 ## Messages
 | When | Exact text | Where |
@@ -210,7 +210,7 @@ Main menu (Admin user): Admin `/web/index.php/admin/viewAdminModule`, PIM `/pim/
 | 27 | First page of the browser = dashboard -> Logout -> Back (Chromium) | browser start page (`about:blank`): an automation-only history, repeated with a real one (#28) | NOTE |
 | 28 | Dashboard -> PIM -> Logout -> Back (3 browsers) | ends on `/auth/login` in all; Chromium and Firefox show the logged-in page with the user's name for a moment first | QUESTION |
 | 29 | Back once more | login page or browser start page, never logged in | NOTE |
-| 30 | Logged out: open PIM Employee List -> login (Darina, browser pane) | lands on `/pim/viewEmployeeList`, logged in | IDEA |
+| 30 | Logged out: open PIM Employee List -> login (the QA engineer, browser pane) | lands on `/pim/viewEmployeeList`, logged in | IDEA |
 
 ## Findings
 - QUESTION Q-1: a Playwright MCP browser (opened with the empty saved session) landed on the dashboard, logged in,
@@ -261,14 +261,14 @@ Main menu (Admin user): Admin `/web/index.php/admin/viewAdminModule`, PIM `/pim/
 | 3. Protected pages logged out | covered | 6 URLs and one API endpoint |
 | 4. Logged-in side | partial | landing page, logged-in redirects, user menu covered (logout and the return after login: charters 5, 6); session expiry not explored (needs a long wait or a changed cookie) |
 | 5. Logout and Back | covered | 3 browsers, throwaway sessions; Back with a real history (#28) |
-| 6. Return after login | partial | seen once with one page (PIM Employee List) and Darina's login; other pages, and a page with parameters, not tried |
+| 6. Return after login | partial | seen once with one page (PIM Employee List) and the QA engineer's login; other pages, and a page with parameters, not tried |
 
 ## Data and clean-up
 Created: nothing. The only requests that reached the server were failed logins with `QA-not-a-user` and a 303-character
 `QA-` username (no account exists, nothing stored that the UI shows).
 Deleted: nothing. Clean-up check: not needed.
 Charters 5, 6: 7 logins of the main test user through `auth.setup.ts` (6 throwaway sessions, all logged out again,
-and a fresh saved session for the tests) and one login by Darina in the browser pane (still logged in there). No
-data created or changed in the app. Scripts in the session scratchpad (not in the repo).
+and a fresh saved session for the tests) and one login by the QA engineer in the browser pane (still logged in there).
+No data created or changed in the app. Scripts in the session scratchpad (not in the repo).
 Files: screenshots in `login/`; a Playwright MCP console log `console-2026-12-17T10-18-30-896Z.log` (one Chrome hint
 about `autocomplete`), can be deleted.

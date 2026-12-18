@@ -71,7 +71,7 @@ Rules for a case:
 # Test cases: <Feature>
 
 - Date: <YYYY-MM-DD>   Based on: explorations/<feature>.md (<date>), product spec (<date>), bug-reports.md
-- Status: Draft - waiting for Darina's review
+- Status: Draft - waiting for the QA engineer's review
 
 ## Summary
 | | P0 | P1 | P2 | Total |

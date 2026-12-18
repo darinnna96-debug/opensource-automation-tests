@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17   Based on: explorations/admin-user-management.md (2026-12-17), explorations/pim.md (texts of the shared
   components, marked "PIM"), bug-reports.md (BUG-03), .claude/qa-project-context.md; no product specification
-- Status: approved by Darina 2026-12-17; P0 automated, P1 automated 2026-12-18
+- Status: approved by the QA engineer 2026-12-17; P0 automated, P1 automated 2026-12-18
 
 ## Summary
 | | P0 | P1 | P2 | Total |
@@ -12,7 +12,7 @@
 
 Covered: 13 (all P0 and P1)   Partly: 0   Missing: 10   Blocked: 2 (TC-ADM-022, 023)
 
-Save flow, decided by Darina 2026-12-17: creating, editing and deleting a user was not explored (it needs a
+Save flow, decided by the QA engineer 2026-12-17: creating, editing and deleting a user was not explored (it needs a
 password). Those cases expect only what was seen; steps whose result was seen only in PIM (same components) or not
 at all are marked **(first run)**: the first run confirms them, and a different result is checked by hand before it
 is called a bug.
@@ -61,7 +61,7 @@ TC-PIM-017, 018, 019), changing the own user's role or status (Q-7), the other A
 |---|---|---|---|---|
 | Other demo users add and remove users: totals and other rows are not stable | 3 | 5 | 15 | seen #25 |
 | A test fails before its delete and leaves a `QA-` user: a real login on a public demo | 4 | 3 | 12 | qa-project-context "Test data" |
-| The save flow's texts and pages were not seen: the first run may differ | 3 | 4 | 12 | Darina's decision |
+| The save flow's texts and pages were not seen: the first run may differ | 3 | 4 | 12 | The QA engineer's decision |
 | A test edits or deletes "Admin" or someone else's user: the shared login breaks for everyone | 5 | 2 | 10 | seen #18 (own role and status are editable) |
 | A username search of only spaces shows the old count | 2 | 5 | 10 | BUG-03 |
 | Username messages wait for a server check (`/admin/validation/user-name`) and lag fast changes | 2 | 4 | 8 | seen #15; PIM "Flakiness" |
