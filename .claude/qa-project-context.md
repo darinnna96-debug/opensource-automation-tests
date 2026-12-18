@@ -24,10 +24,13 @@ Where the work stands and what comes next: read this first in a new session.
   `/explore-feature`; turn on the Nightly schedule (`nightly.yml`) when the suite stays stable.
 - New computer: all in Git except `.env` (copy it by hand) and the saved session (`npx playwright test
   --project=setup`); Claude's memory: `.claude/memory/README.md`.
-- Last commit by Darina: `d552389`; the Admin P1 tests, the `check:data` change and removing HANDOFF.md are not
+- Last commit by Darina: `0bca0f9` (Admin P1, `check:data`, HANDOFF.md removed); the readability tweaks are not
   committed yet.
 
 ## Status log (newest first)
+
+- 2026-12-18: Admin specs readability: `const row` in TC-ADM-002 to 005, a comment on TC-ADM-008's role check,
+  TC-ADM-001's comment says why it uses `ownUsername`. No check changed; Chromium 12/12, clean.
 
 - 2026-12-18: `.claude/HANDOFF.md` removed (Darina's decision); its next steps and the new-computer note moved to
   "Current status"; CLAUDE.md, README, .gitignore and the memory copy no longer mention it.

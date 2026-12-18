@@ -12,7 +12,7 @@ test.describe('System Users', { tag: '@standard' }, () => {
   // Up to 4 slow page loads per test (form, list, search, reload); the own data fixtures have their own time.
   test.describe.configure({ timeout: TIMEOUT.slowTest });
 
-  // TC-ADM-001: the new user is read from the list, which shows the employee as "<first> <last>".
+  // TC-ADM-001: the test adds the user itself (ownUsername deletes it); the list shows "<first> <last>".
   test('Admin adds a system user for an employee and finds it in the list', async ({
     page,
     ownEmployee,
@@ -57,7 +57,8 @@ test.describe('System Users', { tag: '@standard' }, () => {
       timeout: TIMEOUT.response,
     });
 
-    await systemUsersPage.deleteButton(systemUsersPage.userRow(ownSystemUser.username)).click();
+    const row = systemUsersPage.userRow(ownSystemUser.username);
+    await systemUsersPage.deleteButton(row).click();
     await expect(confirmDialog.title).toHaveText(APP_TEXTS.deleteDialogTitle);
     await expect(confirmDialog.text).toHaveText(APP_TEXTS.deleteDialogText);
 
@@ -88,7 +89,8 @@ test.describe('System Users', { tag: '@standard' }, () => {
       timeout: TIMEOUT.response,
     });
 
-    await systemUsersPage.deleteButton(systemUsersPage.userRow(ownSystemUser.username)).click();
+    const row = systemUsersPage.userRow(ownSystemUser.username);
+    await systemUsersPage.deleteButton(row).click();
     await expect(confirmDialog.title).toHaveText(APP_TEXTS.deleteDialogTitle);
     await confirmDialog.cancelButton.click();
     await expect(confirmDialog.dialog).toHaveCount(0);
@@ -115,7 +117,8 @@ test.describe('System Users', { tag: '@standard' }, () => {
       timeout: TIMEOUT.response,
     });
 
-    await systemUsersPage.editButton(systemUsersPage.userRow(ownSystemUser.username)).click();
+    const row = systemUsersPage.userRow(ownSystemUser.username);
+    await systemUsersPage.editButton(row).click();
     await expect(editUserPage.title).toHaveText(ADMIN_TEXTS.editUserTitle, {
       timeout: TIMEOUT.page,
     });
@@ -139,9 +142,7 @@ test.describe('System Users', { tag: '@standard' }, () => {
     await expect(systemUsersPage.recordCount).toHaveText(APP_TEXTS.oneRecordFound, {
       timeout: TIMEOUT.response,
     });
-    await expect(
-      systemUsersPage.statusCell(systemUsersPage.userRow(ownSystemUser.username)),
-    ).toHaveText(ADMIN_TEXTS.statusDisabled);
+    await expect(systemUsersPage.statusCell(row)).toHaveText(ADMIN_TEXTS.statusDisabled);
   });
 });
 
@@ -161,7 +162,8 @@ test.describe('Own system user', { tag: '@critical' }, () => {
       timeout: TIMEOUT.response,
     });
 
-    await systemUsersPage.deleteButton(systemUsersPage.userRow(env.username)).click();
+    const row = systemUsersPage.userRow(env.username);
+    await systemUsersPage.deleteButton(row).click();
     await expect(appToast.errorTitle).toHaveText(APP_TEXTS.toastError, { timeout: TIMEOUT.toast });
     await expect(appToast.errorMessage).toHaveText(ADMIN_TEXTS.cannotBeDeleted);
     await expect(confirmDialog.dialog).toHaveCount(0);

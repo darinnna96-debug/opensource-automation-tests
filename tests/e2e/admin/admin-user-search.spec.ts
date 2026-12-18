@@ -41,6 +41,7 @@ test.describe('System Users search', { tag: '@standard' }, () => {
       timeout: TIMEOUT.response,
     });
     const rowsShown = await systemUsersPage.rows.count();
+    // Every row shown has the role Admin (a list also checks the number of rows).
     await expect(systemUsersPage.roleCells()).toHaveText(
       Array<string>(rowsShown).fill(ADMIN_TEXTS.roleAdmin),
     );
