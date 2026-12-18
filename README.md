@@ -1,11 +1,15 @@
 # UI Automation Tests
 
 Playwright + TypeScript UI (E2E) test suite, with a Claude Code QA workflow (explore -> design test cases ->
-write tests -> review -> report bugs -> test report). The app under test is described in `.claude/qa-project-context.md`.
+write tests -> review -> report bugs -> test report).
+
+App under test: the OrangeHRM 5.9.1 public demo, `https://opensource-demo.orangehrmlive.com` (a shared demo, not a
+production system). Details, accounts and known behaviour: `.claude/qa-project-context.md`.
 
 ## Stack
 
 - [Playwright Test](https://playwright.dev) 1.63 (Chromium, Firefox, WebKit), TypeScript, ESLint, Prettier
+- Node.js 22.18 or newer (the `.ts` scripts run without a build step); CI and Docker use Node 24
 - Page Object Model, fixtures for setup and clean-up
 - GitHub Actions (risk-based PR gate, main gate, nightly, known bugs) and Docker (same image as CI)
 
@@ -14,7 +18,7 @@ write tests -> review -> report bugs -> test report). The app under test is desc
 ```
 .claude/                 Claude Code: skills, QA documents, project context, handoff note, memory copy
   skills/                explore-feature, design-test-cases, write-ui-tests, review-tests, report-bug, test-report
-  qa-project-context.md  project facts, accounts, status log, known bugs, "confirmed by design"
+  qa-project-context.md  status and log, accounts, clean-up check, flakiness, locator rules, "confirmed by design"
   HANDOFF.md             where the work stands, next steps
 .github/workflows/       pr-gate, main, nightly, known-bugs
 docs/GETTING-STARTED.md  a short guide for a new team member
@@ -24,10 +28,15 @@ src/
   config/                env.ts (reads .env), timeouts.ts (named waits)
   ui/pages/              page objects (BasePage, ListPage, LoginPage ...); components/ for dialogs and parts
   ui/fixtures/           ui-fixtures.ts: `import { test, expect } from '@ui/fixtures/ui-fixtures'`
-  ui/helpers/            texts, test data (uniqueName with the QA- prefix), network waits, mocks
+  ui/helpers/            expected texts, app paths, test data (uniqueName with the QA- prefix), API clean-up of QA-
+                         data (pim-api, admin-api), sessions (LOGGED_OUT, AUTH_FILE), login network waits
   utils/                 account-lock.ts (one test at a time changes shared account state)
 tests/e2e/               auth.setup.ts (logs in once) and one folder per area: <area>/<area>-<flow>.spec.ts
 bug-reports.md           every bug and open question for the dev team
+playwright.config.ts     projects: setup (logs in once), e2e-chromium, e2e-firefox, e2e-webkit
+Dockerfile               the CI image for local runs (see "Running tests in Docker")
+docker-compose.yml       runs it with this folder mounted and .env
+.mcp.json                the Playwright MCP server /explore-feature uses (logged in with the saved session)
 ```
 
 ## Setup
@@ -65,8 +74,10 @@ npm run test:critical         # @critical only (Chromium)
 npm run test:known-bugs       # @known-bug only (they fail until the bug is fixed)
 npm run report                # open the last HTML report
 npm run report:summary        # short summary of the last run (per browser, failed, flaky, test cases)
+node scripts/wait-for-app.ts  # is the test app up? (before calling a failure a bug)
 npm run check:data            # no QA- user or employee left in the test app
 npm run typecheck && npm run lint && npm run format:check
+npm run format                # fix the formatting
 ```
 
 ## Running tests in Docker
@@ -86,13 +97,14 @@ Keep the image version equal to `@playwright/test` (`npm run check:playwright-im
 | Workflow | When | What runs |
 |---|---|---|
 | PR gate | pull request to main | static checks (types, lint, format, image version); then by risk (`scripts/select-tests.mjs`): docs only = nothing, test/page change = `@critical` + affected tests, config/fixtures/dependencies = whole suite (Chromium) |
-| Main gate | push to main | whole suite, Chromium, without `@known-bug`; then a second job with only `@known-bug` (not blocking; lists the ones that pass now) |
+| Main gate | push to main | typecheck and lint; whole suite, Chromium, without `@known-bug`; then a second job with only `@known-bug` (not blocking; lists the ones that pass now) |
 | Nightly | by hand (schedule off) | all browsers, flaky counts as failure, then `npm run check:data` |
 | Known bugs | by hand | only `@known-bug` (the same as the Main gate's second job) |
 
 PR gate, Main gate and Nightly write a test summary on the run's page in the Actions tab
 (`scripts/run-summary.mjs`): results per browser, failed and flaky tests, the slowest tests, how many test
-cases are automated, and a link to the HTML report.
+cases are automated, and a link to the HTML report. Each run uploads its report for 7 days (artifact
+`playwright-report`; `known-bugs-report` for the known-bug runs).
 
 GitHub settings: repository variables `FE_BASE_URL`, `LOGIN_PATH`; secrets `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`.
 

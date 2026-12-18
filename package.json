@@ -4,6 +4,9 @@
   "description": "Playwright + TypeScript UI (E2E) automation suite",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "playwright test",
     "test:e2e": "playwright test --project=e2e-chromium --project=e2e-firefox --project=e2e-webkit",
